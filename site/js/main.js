@@ -45,7 +45,7 @@
   io.observe(grid.parentNode);
 })();
 
-/* Recensioni vere da Google/Facebook (data/recensioni.json, generato in build) */
+/* Recensioni vere: automatiche (data/recensioni.json) + statiche (data/recensioni-statiche.json) */
 (function(){
   var sec=document.querySelector('[data-reviews]');if(!sec||!('IntersectionObserver' in window))return;
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
@@ -54,17 +54,23 @@
   var fmt=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'});
   var io=new IntersectionObserver(function(en){
     if(!en[0].isIntersecting)return;io.disconnect();
-    fetch('data/recensioni.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){
-      var list=(j.reviews||[]).filter(function(v){return v.text});if(!list.length)return;
-      var s=j.sources||{};
+    var get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()}).catch(function(){return {}})};
+    // Fonte automatica (Google/Facebook, generata in build) + fonte statica compilata a mano.
+    Promise.all([get('data/recensioni.json'),get('data/recensioni-statiche.json')]).then(function(r){
+      var j=r[0]||{}, st=r[1]||{}, key=function(f){return String(f||'').trim().toLowerCase()};
+      var s={};Object.keys(j.sources||{}).forEach(function(k){s[k]=j.sources[k]});
+      (st.voti||[]).forEach(function(v){var k=key(v.fonte);if(k&&!s[k])s[k]={rating:v.media,count:v.totale,url:v.link,label:v.fonte}});
+      var seen={},list=(st.recensioni||[]).map(function(v){return {source:key(v.fonte),label:v.fonte,author:v.autore,rating:v.stelle,text:v.testo,date:v.data}})
+        .concat(j.reviews||[]).filter(function(v){var t=String(v.text||'').trim().slice(0,40).toLowerCase();if(!t||seen[t])return false;seen[t]=1;return true}).slice(0,6);
+      if(!list.length)return;
       sec.querySelector('[data-reviews-score]').innerHTML=Object.keys(s).map(function(k){var x=s[k];if(!x||!x.rating)return '';
-        var inner='<b>'+String(x.rating).replace('.',',')+'</b>'+stars(x.rating)+'<span>'+NAME[k]+(x.count?' · '+x.count+' recensioni':'')+'</span>';
+        var inner='<b>'+String(x.rating).replace('.',',')+'</b>'+stars(x.rating)+'<span>'+esc(NAME[k]||x.label||k)+(x.count?' · '+x.count+' recensioni':'')+'</span>';
         return x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+inner+'</a>':'<span>'+inner+'</span>'}).join('');
       sec.querySelector('[data-reviews-list]').innerHTML=list.map(function(v){
         var d=v.date?new Date(v.date):null;
         return '<li class="review">'+(v.rating?stars(v.rating):(v.source==='facebook'?'<span class="review-rec">Consigliato</span>':''))+'<blockquote><p>'+esc(v.text)+'</p></blockquote>'+
           '<footer><span class="review-avatar" aria-hidden="true">'+esc((v.author||'?').charAt(0).toUpperCase())+'</span><span><cite>'+esc(v.author)+'</cite>'+
-          '<small>'+(NAME[v.source]||'')+(d&&!isNaN(d)?' · '+fmt.format(d):'')+'</small></span></footer></li>';
+          '<small>'+esc(NAME[v.source]||v.label||'')+(d&&!isNaN(d)?' · '+fmt.format(d):'')+'</small></span></footer></li>';
       }).join('');
       sec.hidden=false;
     }).catch(function(){});

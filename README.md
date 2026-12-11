@@ -31,6 +31,28 @@ La sezione "Cosa dicono le famiglie" (non è nel menu) si vede solo quando `site
 contiene recensioni vere. Ogni giorno la GitHub Action le scarica con `scripts/fetch-reviews.mjs`.
 Mostra fino a 6 recensioni con testo e almeno 4 stelle (su Facebook: solo "consigliato").
 
+### Fonte statica (a mano)
+
+Le recensioni si possono anche scrivere a mano in `site/data/recensioni-statiche.json`,
+copiandole da Google, Facebook o altrove (solo recensioni vere, con il consenso a pubblicarle):
+
+```json
+{
+  "voti": [
+    { "fonte": "Google", "media": 4.8, "totale": 127, "link": "https://maps.app.goo.gl/..." }
+  ],
+  "recensioni": [
+    { "autore": "Nome come appare su Google", "stelle": 5, "testo": "Testo della recensione", "fonte": "Google", "data": "2026-10" }
+  ]
+}
+```
+
+- `voti` è facoltativo: è il riquadro con la media in alto (la media usa il punto: `4.8`).
+- `stelle` da 1 a 5 (si può omettere); `data` nel formato `AAAA-MM` o `AAAA-MM-GG`.
+- Le recensioni statiche compaiono prima di quelle automatiche; in tutto se ne vedono al massimo 6.
+
+### Fonti automatiche
+
 Basta configurare una delle due fonti come secret del repository (Settings → Secrets and variables → Actions):
 
 **Google**
