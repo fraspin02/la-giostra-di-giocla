@@ -448,51 +448,16 @@
                 <input type="number" id="f-anni" name="anni" min="1" max="14" inputmode="numeric">
               </div>
             </div>
-            <div class="field-row">
-              <div class="field">
-                <label for="f-pacchetto">Pacchetto <span class="req" aria-hidden="true">*</span></label>
-                <select id="f-pacchetto" name="pacchetto" required aria-describedby="e-pacchetto">
-                  <option value="">Scegli…</option>
-                  <option value="15">15 bambini</option>
-                  <option value="20">20 bambini</option>
-                  <option value="25">25 bambini</option>
-                  <option value="30">30 bambini</option>
-                  <option value="35">35 bambini</option>
-                  <option value="40">40 bambini</option>
-                </select>
-                <p class="field-error" id="e-pacchetto" data-err="pacchetto" hidden></p>
-              </div>
-              <div class="field">
-                <label for="f-extra">Bambini extra (7 € cad.)</label>
-                <input type="number" id="f-extra" name="extra" min="0" max="40" value="0" inputmode="numeric">
-              </div>
-            </div>
-            <fieldset class="field">
-              <legend class="lbl">Buffet adulti</legend>
-              <ul class="choice-grid">
-                <li><label class="choice"><input type="radio" name="adulti" value="buffet con voi">Con voi</label></li>
-                <li><label class="choice"><input type="radio" name="adulti" value="buffet esterno">Buffet esterno</label></li>
-                <li><label class="choice"><input type="radio" name="adulti" value="da decidere">Da decidere</label></li>
-              </ul>
-            </fieldset>
-            <fieldset class="field">
-              <legend class="lbl">Servizi extra</legend>
-              <ul class="choice-grid">
-                <li><label class="choice"><input type="checkbox" name="servizi" value="Zucchero filato">Zucchero filato</label></li>
-                <li><label class="choice"><input type="checkbox" name="servizi" value="Pop corn">Pop corn</label></li>
-                <li><label class="choice"><input type="checkbox" name="servizi" value="Balloon art">Balloon art</label></li>
-                <li><label class="choice"><input type="checkbox" name="servizi" value="Truccatrice bimbi">Truccatrice bimbi</label></li>
-                <li><label class="choice"><input type="checkbox" name="servizi" value="Trasformista">Trasformista</label></li>
-                <li><label class="choice"><input type="checkbox" name="servizi" value="Caccia al tesoro">Caccia al tesoro</label></li>
-                <li><label class="choice"><input type="checkbox" name="servizi" value="Mascotte">Mascotte</label></li>
-                <li><label class="choice"><input type="checkbox" name="servizi" value="Magia e bolle">Magia e bolle</label></li>
-              </ul>
-            </fieldset>
             <div class="field">
-              <label for="f-note">Note</label>
+              <label for="f-bambini">Numero bambini <span class="req" aria-hidden="true">*</span></label>
+              <input type="number" id="f-bambini" name="bambini" min="1" max="100" inputmode="numeric" required aria-describedby="e-bambini">
+              <p class="field-error" id="e-bambini" data-err="bambini" hidden></p>
+            </div>
+            <div class="field">
+              <label for="f-note">Messaggio (opzionale)</label>
               <textarea id="f-note" name="note" rows="3"></textarea>
             </div>
-            <p class="b-total"><span>Totale pacchetto</span><output data-total for="f-pacchetto f-extra">—</output><small data-total-detail></small></p>
+            <p class="b-total"><span>Totale pacchetto</span><output data-total for="f-bambini">—</output></p>
             <button class="btn btn--wa b-submit" type="submit"><svg aria-hidden="true"><use href="#i-wa"/></svg>Invia la richiesta su WhatsApp</button>
           </fieldset>
         </div>

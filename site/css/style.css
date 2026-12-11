@@ -361,7 +361,7 @@ fieldset.field legend{margin-bottom:.35rem;padding:0}
 .b-errors ul{margin:.35rem 0 0;padding-left:1.2rem}
 .b-errors a{color:var(--red)}
 @media (min-width:960px){.booking-grid{grid-template-columns:1fr 1fr;align-items:start}.b-card{padding:1.75rem}}
-@media (max-width:420px){.field-row,.choice-grid{grid-template-columns:1fr}}
+@media (max-width:420px){.field-row,.choice-grid{grid-template-columns:1fr}.field-row{gap:0}}
 
 /* ---------- Instagram ---------- */
 .ig-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:var(--space-3)}

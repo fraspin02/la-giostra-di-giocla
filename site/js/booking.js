@@ -136,15 +136,16 @@
   /* ---- Modulo cliente ---- */
   var form=MODE==='client'?root:null;
   function dayIdx(){return selected&&weekend(fromIso(selected))?1:0}
+  // Pacchetto più conveniente: il più grande fino al numero di bambini (min 15, max 40) + 7 € per ogni bambino in più.
+  function quote(n){
+    var pk=Math.min(40,Math.max(15,Math.floor(n/5)*5));
+    return {pk:pk,ex:Math.max(0,n-pk),tot:PREZZI[pk][dayIdx()]+Math.max(0,n-pk)*EXTRA};
+  }
+  function kids(){return form?parseInt(form.elements.bambini.value,10)||0:0}
   function updateTotal(){
     if(!form)return;
-    var sel=form.elements.pacchetto, out=form.querySelector('[data-total]'), det=form.querySelector('[data-total-detail]');
-    Array.prototype.forEach.call(sel.options,function(o){var p=PREZZI[o.value];if(!p)return;o.textContent=o.value+' bambini — '+(selected?euro(p[dayIdx()]):euro(p[0])+' / '+euro(p[1]))});
-    var p=PREZZI[sel.value], ex=Math.max(0,parseInt(form.elements.extra.value,10)||0);
-    if(!p){out.value='—';det.textContent='';return}
-    if(!selected){out.value='da '+euro(p[0]+ex*EXTRA);det.textContent='Lun–Ven '+euro(p[0])+' · Sab–Dom '+euro(p[1])+(ex?' · + '+ex+' extra × '+EXTRA+' €':'');return}
-    out.value=euro(p[dayIdx()]+ex*EXTRA);
-    det.textContent='Pacchetto '+euro(p[dayIdx()])+(ex?' + '+ex+' extra × '+EXTRA+' €':'');
+    var out=form.querySelector('[data-total]'), n=kids();
+    out.value=n>0?(selected?'':'da ')+euro(quote(n).tot):'—';
   }
   function setError(name,msg){
     var f=form.querySelector('[data-err="'+name+'"]');if(f){f.textContent=msg;f.hidden=false}
@@ -155,17 +156,17 @@
     var el=form.elements[name];if(el&&el.removeAttribute)el.removeAttribute('aria-invalid');
   }
   if(form){
-    form.addEventListener('input',function(e){if(e.target.name)clearError(e.target.name);if(e.target.name==='pacchetto'||e.target.name==='extra')updateTotal()});
-    form.addEventListener('change',function(e){if(e.target.name==='fascia')clearError('fascia');if(e.target.name==='pacchetto')updateTotal()});
+    form.addEventListener('input',function(e){if(e.target.name)clearError(e.target.name);if(e.target.name==='bambini')updateTotal()});
+    form.addEventListener('change',function(e){if(e.target.name==='fascia')clearError('fascia')});
     form.addEventListener('submit',function(e){
       e.preventDefault();
       var E=form.elements, errs=[];
-      ['data','fascia','genitore','festeggiato','pacchetto'].forEach(clearError);
+      ['data','fascia','genitore','festeggiato','bambini'].forEach(clearError);
       if(!selected)errs.push(['data','Scegli il giorno della festa']);
       else if(!form.querySelector('input[name=fascia]:checked'))errs.push(['fascia','Scegli la fascia oraria']);
       if(!E.genitore.value.trim())errs.push(['genitore','Inserisci il tuo nome']);
       if(!E.festeggiato.value.trim())errs.push(['festeggiato','Inserisci il nome del festeggiato']);
-      if(!E.pacchetto.value)errs.push(['pacchetto','Scegli il pacchetto']);
+      if(!(kids()>0))errs.push(['bambini','Inserisci il numero di bambini']);
       var box=form.querySelector('[data-errors]');
       if(errs.length){
         errs.forEach(function(x){setError(x[0],x[1])});
@@ -173,9 +174,7 @@
         box.hidden=false;box.focus();return;
       }
       box.hidden=true;
-      var d=fromIso(selected), p=PREZZI[E.pacchetto.value][dayIdx()], ex=Math.max(0,parseInt(E.extra.value,10)||0);
-      var extras=[].map.call(form.querySelectorAll('input[name=servizi]:checked'),function(i){return i.value});
-      var adulti=form.querySelector('input[name=adulti]:checked');
+      var d=fromIso(selected), n=kids(), q=quote(n);
       var anni=E.anni.value?', '+E.anni.value+' anni':'';
       var lines=[
         'Ciao! Vorrei prenotare una festa di compleanno alla Giostra di Giocla.',
@@ -183,12 +182,10 @@
         '📅 Data: '+fmtLong.format(d),
         '🕓 Fascia: '+form.querySelector('input[name=fascia]:checked').value,
         '🎂 Festeggiato: '+E.festeggiato.value.trim()+anni,
-        '🎈 Pacchetto: '+E.pacchetto.value+' bambini ('+euro(p)+')'+(ex?' + '+ex+' bambini extra':''),
-        '💶 Totale pacchetto: '+euro(p+ex*EXTRA)
+        '🎈 Bambini: '+n,
+        '💶 Totale pacchetto: '+euro(q.tot)
       ];
-      if(adulti)lines.push('🍽 Adulti: '+adulti.value);
-      if(extras.length)lines.push('✨ Servizi extra: '+extras.join(', '));
-      if(E.note.value.trim())lines.push('📝 Note: '+E.note.value.trim());
+      if(E.note.value.trim())lines.push('📝 Messaggio: '+E.note.value.trim());
       lines.push('','Nome: '+E.genitore.value.trim());
       var url='https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join('\n'));
       var w=window.open(url,'_blank','noopener');if(!w)location.href=url;
