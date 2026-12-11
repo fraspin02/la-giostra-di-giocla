@@ -78,7 +78,13 @@ a:hover{color:var(--fuchsia-strong)}
 .overlay-header .site-header.is-scrolled{background:#DDF8FF;border-bottom-color:rgba(74,42,68,.08);box-shadow:0 10px 24px -18px rgba(74,42,68,.45)}
 .header-on-dark .site-header:not(.is-scrolled) .nav-toggle,
 .header-on-dark .site-header:not(.is-scrolled) .header-call{color:var(--white)}
-.header-on-dark .site-header:not(.is-scrolled) .brand img{filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+.brand{position:relative}
+.brand img{transition:opacity .35s ease}
+.brand-sticker{display:none}
+.header-on-dark .brand-sticker{display:block;position:absolute;left:50%;top:50%;width:114.7%;transform:translate(-50%,-50%);pointer-events:none}
+.header-on-dark .brand-sticker img{width:100%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.header-on-dark .site-header:not(.is-scrolled) .brand>picture:first-child img{opacity:0}
+.header-on-dark .site-header.is-scrolled .brand-sticker img{opacity:0}
 
 @media (min-width:1100px){
   :root{--header-h:104px}
