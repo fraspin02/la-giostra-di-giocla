@@ -62,7 +62,8 @@
       (st.voti||[]).forEach(function(v){var k=key(v.fonte);if(k&&!s[k])s[k]={rating:v.media,count:v.totale,url:v.link,label:v.fonte}});
       var seen={},list=(st.recensioni||[]).map(function(v){return {source:key(v.fonte),label:v.fonte,author:v.autore,rating:v.stelle,text:v.testo,date:v.data}})
         .concat(j.reviews||[]).filter(function(v){var t=String(v.text||'').trim().slice(0,40).toLowerCase();if(!t||seen[t])return false;seen[t]=1;return true}).slice(0,6);
-      if(!list.length)return;
+      if(!list.length&&!Object.keys(s).some(function(k){return s[k]&&s[k].rating}))return;
+      sec.querySelector('[data-reviews-list]').hidden=!list.length;
       sec.querySelector('[data-reviews-score]').innerHTML=Object.keys(s).map(function(k){var x=s[k];if(!x||!x.rating)return '';
         var inner='<b>'+String(x.rating).replace('.',',')+'</b>'+stars(x.rating)+'<span>'+esc(NAME[k]||x.label||k)+(x.count?' · '+x.count+' recensioni':'')+'</span>';
         return x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+inner+'</a>':'<span>'+inner+'</span>'}).join('');

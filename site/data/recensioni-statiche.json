@@ -1,4 +1,6 @@
 {
-  "voti": [],
+  "voti": [
+    { "fonte": "Google", "media": 4.3, "totale": 291, "link": "https://www.google.com/maps/search/?api=1&query=La+Giostra+di+Giocla+Via+Roberto+Wenner+65+Salerno" }
+  ],
   "recensioni": []
 }
