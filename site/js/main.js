@@ -76,5 +76,5 @@
       sec.hidden=false;
     }).catch(function(){});
   },{rootMargin:'600px'});
-  io.observe(sec.parentNode.querySelector('#extra')||document.body);
+  io.observe(document.getElementById('instagram')||document.body);
 })();

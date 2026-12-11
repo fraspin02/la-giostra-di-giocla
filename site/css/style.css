@@ -365,6 +365,9 @@ fieldset.field legend{margin-bottom:.35rem;padding:0}
 
 /* ---------- Instagram ---------- */
 /* Recensioni */
+.reviews{position:relative}
+.reviews:not([hidden])+#instagram .divider-cloud{display:none}
+.reviews:not([hidden])+#instagram{padding-top:0}
 .reviews-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:var(--space-3)}
 .reviews-head .section-head{margin-bottom:0}
 .reviews-score{display:flex;flex-wrap:wrap;gap:.5rem}
