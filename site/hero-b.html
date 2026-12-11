@@ -34,7 +34,7 @@
 
 <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="img/logo-giocla-520.avif" imagesrcset="img/logo-giocla-320.avif 320w, img/logo-giocla-520.avif 520w, img/logo-giocla-760.avif 760w" imagesizes="(min-width: 860px) 400px, 68vw" type="image/avif" fetchpriority="high">
+<link rel="preload" as="image" href="img/playground-castello-800.avif" imagesrcset="img/playground-castello-800.avif 800w, img/playground-castello-1200.avif 1200w" imagesizes="(min-width: 860px) 480px, 86vw" type="image/avif" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/hero-b.css">
 
@@ -244,15 +244,16 @@
       </div>
 
       <div class="hero-art">
-        <span class="sun" aria-hidden="true"></span>
-        <picture>
-          <source type="image/avif" srcset="img/logo-giocla-320.avif 320w, img/logo-giocla-520.avif 520w, img/logo-giocla-760.avif 760w" sizes="(min-width: 860px) 400px, 68vw">
-          <source type="image/webp" srcset="img/logo-giocla-320.webp 320w, img/logo-giocla-520.webp 520w, img/logo-giocla-760.webp 760w" sizes="(min-width: 860px) 400px, 68vw">
-          <img class="hero-logo" src="img/logo-giocla-520.webp" width="1451" height="1493" alt="La giostra di Giocla: logo con castello fucsia a tre torri" fetchpriority="high" decoding="async">
-        </picture>
-
-        <!-- Cavaliere -->
-        <svg class="hero-char hero-char--knight bob" viewBox="0 0 120 170" aria-hidden="true" focusable="false">
+        <figure class="hero-photo">
+          <svg class="hero-spark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 0c2 11 9 18 20 20-11 2-18 9-20 20-2-11-9-18-20-20C11 18 18 11 20 0Z"/></svg>
+          <picture>
+            <source type="image/avif" srcset="img/playground-castello-800.avif 800w, img/playground-castello-1200.avif 1200w" sizes="(min-width: 860px) 480px, 86vw">
+            <source type="image/webp" srcset="img/playground-castello-800.webp 800w, img/playground-castello-1200.webp 1200w" sizes="(min-width: 860px) 480px, 86vw">
+            <img src="img/playground-castello-800.jpg" width="1200" height="900" alt="Il playground a tema castello della ludoteca, con mura dipinte, scudi e percorsi avventura" fetchpriority="high" decoding="async">
+          </picture>
+          <figcaption>Dentro il nostro castello</figcaption>
+        </figure>
+        <svg class="hero-char hero-char--knight float" viewBox="0 0 120 170" aria-hidden="true" focusable="false">
           <path d="M100 18 92 120" stroke="#8E95A3" stroke-width="6" stroke-linecap="round"/>
           <path d="M100 18l-4 -12 8 0z" fill="#C9CED8"/>
           <rect x="38" y="128" width="16" height="34" rx="7" fill="#7C8494"/>
@@ -275,7 +276,7 @@
         </svg>
 
         <!-- Fatina -->
-        <svg class="hero-char hero-char--fairy bob bob--late" viewBox="0 0 120 170" aria-hidden="true" focusable="false">
+        <svg class="hero-char hero-char--fairy float float--late" viewBox="0 0 120 170" aria-hidden="true" focusable="false">
           <path d="M14 70 30 100" stroke="#4A2A44" stroke-width="4" stroke-linecap="round"/>
           <path d="m12 56 4.2 8.6 9.4 1.4-6.8 6.6 1.6 9.4L12 77.6l-8.4 4.4 1.6-9.4L-1.6 66l9.4-1.4Z" fill="#F9CF1A" stroke="#4A2A44" stroke-width="2" stroke-linejoin="round"/>
           <path d="M60 78c-20 0-34 50-38 80h76c-4-30-18-80-38-80Z" fill="#F28AB4"/>
