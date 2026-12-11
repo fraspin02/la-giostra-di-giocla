@@ -195,7 +195,14 @@
     });
   }
 
-  Store.load().then(function(j){data=j;renderCal();renderSlots();updateTotal()}).catch(function(){
-    calEl.innerHTML='<p class="field-error">Calendario non disponibile. Chiamaci al <a href="tel:+393387770610">338 777 0610</a>.</p>';
-  });
+  function init(){
+    Store.load().then(function(j){data=j;renderCal();renderSlots();updateTotal()}).catch(function(){
+      calEl.innerHTML='<p class="field-error">Calendario non disponibile. Chiamaci al <a href="tel:+393387770610">338 777 0610</a>.</p>';
+    });
+  }
+  // Sul sito il calendario si prepara solo quando la sezione si avvicina allo schermo.
+  if(MODE==='client'&&'IntersectionObserver' in window&&location.hash!=='#prenota'){
+    var io=new IntersectionObserver(function(en){if(en[0].isIntersecting){io.disconnect();init()}},{rootMargin:'800px 0px'});
+    io.observe(root);
+  }else init();
 })();
