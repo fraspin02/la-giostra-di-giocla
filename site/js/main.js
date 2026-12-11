@@ -16,6 +16,9 @@
     var box=document.getElementById('mappa');box.innerHTML='';box.appendChild(f);f.focus();
   });}
   var go=function(){document.documentElement.classList.add("anim")};window.addEventListener("load",function(){("requestIdleCallback" in window)?requestIdleCallback(go,{timeout:2500}):setTimeout(go,1200)});
+  var hd=document.querySelector('.overlay-header .site-header');
+  if(hd){var on=null,tk=false,upd=function(){tk=false;var s=window.scrollY>8;if(s!==on){on=s;hd.classList.toggle('is-scrolled',s);}};
+    window.addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(upd);}},{passive:true});upd();}
   var y=document.querySelector('[data-year]');if(y)y.textContent=new Date().getFullYear();
 })();
 /* Instagram: ultimi post generati in build (data/instagram.json) */

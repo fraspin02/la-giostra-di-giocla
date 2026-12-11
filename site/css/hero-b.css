@@ -1,5 +1,5 @@
 /* Hero classica (pagina hero-b) */
-.hero-classic{position:relative;overflow:hidden;background:linear-gradient(180deg,#DDF8FF 0%,#C6F2FF 45%,#E6FCFB 100%);padding-top:4.25rem}
+.hero-classic{position:relative;overflow:hidden;background:linear-gradient(180deg,#DDF8FF 0%,#C6F2FF 45%,#E6FCFB 100%);padding-top:calc(var(--header-h) + 4.25rem)}
 .site-header{border-bottom-color:transparent}
 .hero-grid{position:relative;z-index:2;display:grid;gap:2.75rem;align-items:center;padding-bottom:var(--space-4)}
 .hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:1.1rem}
@@ -18,7 +18,7 @@
 .hero-offer .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:0}
 .hero-offer .btn{width:100%;padding-inline:.75rem}
 @media (min-width:860px){
-  .hero-classic{padding-top:5.5rem}
+  .hero-classic{padding-top:calc(var(--header-h) + 5.5rem)}
   .hero-grid{grid-template-columns:1.05fr .95fr;gap:var(--space-5)}
   .hero-copy{gap:1.35rem}
 }
@@ -33,7 +33,7 @@
 .hero-char--knight{left:-6%;bottom:8%}
 .hero-char--fairy{right:-6%;top:22%}
 
-.bunting{position:absolute;z-index:1;top:0;left:0;width:100%;height:70px;pointer-events:none}
+.bunting{position:absolute;z-index:1;top:var(--header-h);left:0;width:100%;height:70px;pointer-events:none}
 .bunting .flag{transform-origin:50% 0;transform-box:fill-box}
 .anim .bunting .flag{animation:flag 3.2s ease-in-out infinite}
 .bunting .flag:nth-child(2n){animation-delay:-1.1s}
