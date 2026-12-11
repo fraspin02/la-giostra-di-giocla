@@ -44,3 +44,30 @@
   },{rootMargin:'400px'});
   io.observe(grid.parentNode);
 })();
+
+/* Recensioni vere da Google/Facebook (data/recensioni.json, generato in build) */
+(function(){
+  var sec=document.querySelector('[data-reviews]');if(!sec||!('IntersectionObserver' in window))return;
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+  var NAME={google:'Google',facebook:'Facebook'};
+  var stars=function(r){r=Math.round(r);return '<span class="stars" aria-label="'+r+' stelle su 5">'+'★★★★★'.slice(0,r)+'<span aria-hidden="true" style="opacity:.25">'+'★★★★★'.slice(r)+'</span></span>'};
+  var fmt=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'});
+  var io=new IntersectionObserver(function(en){
+    if(!en[0].isIntersecting)return;io.disconnect();
+    fetch('data/recensioni.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){
+      var list=(j.reviews||[]).filter(function(v){return v.text});if(!list.length)return;
+      var s=j.sources||{};
+      sec.querySelector('[data-reviews-score]').innerHTML=Object.keys(s).map(function(k){var x=s[k];if(!x||!x.rating)return '';
+        var inner='<b>'+String(x.rating).replace('.',',')+'</b>'+stars(x.rating)+'<span>'+NAME[k]+(x.count?' · '+x.count+' recensioni':'')+'</span>';
+        return x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+inner+'</a>':'<span>'+inner+'</span>'}).join('');
+      sec.querySelector('[data-reviews-list]').innerHTML=list.map(function(v){
+        var d=v.date?new Date(v.date):null;
+        return '<li class="review">'+(v.rating?stars(v.rating):(v.source==='facebook'?'<span class="review-rec">Consigliato</span>':''))+'<blockquote><p>'+esc(v.text)+'</p></blockquote>'+
+          '<footer><span class="review-avatar" aria-hidden="true">'+esc((v.author||'?').charAt(0).toUpperCase())+'</span><span><cite>'+esc(v.author)+'</cite>'+
+          '<small>'+(NAME[v.source]||'')+(d&&!isNaN(d)?' · '+fmt.format(d):'')+'</small></span></footer></li>';
+      }).join('');
+      sec.hidden=false;
+    }).catch(function(){});
+  },{rootMargin:'600px'});
+  io.observe(sec.parentNode.querySelector('#extra')||document.body);
+})();

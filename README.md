@@ -24,3 +24,25 @@ La GitHub Action `pages.yml` gira a ogni push e ogni giorno alle 05:00 UTC: se e
 2. Su developers.facebook.com: crea un'app, aggiungi il prodotto "Instagram" → "API setup with Instagram login", collega l'account e genera il token di accesso (long-lived).
 3. Su GitHub: Settings → Secrets and variables → Actions → New secret `IG_TOKEN`.
 4. Actions → "Deploy su GitHub Pages" → Run workflow.
+
+## Recensioni (Google e/o Facebook)
+
+La sezione "Cosa dicono le famiglie" (non è nel menu) si vede solo quando `site/data/recensioni.json`
+contiene recensioni vere. Ogni giorno la GitHub Action le scarica con `scripts/fetch-reviews.mjs`.
+Mostra fino a 6 recensioni con testo e almeno 4 stelle (su Facebook: solo "consigliato").
+
+Basta configurare una delle due fonti come secret del repository (Settings → Secrets and variables → Actions):
+
+**Google**
+1. Su Google Cloud crea un progetto, attiva "Places API (New)" e crea una chiave API
+   (serve un account di fatturazione; l'uso del sito rientra nel credito gratuito mensile).
+2. Trova il Place ID della scheda con il "Place ID Finder" di Google.
+3. Secret: `GOOGLE_PLACES_KEY` e `GOOGLE_PLACE_ID`.
+   Google restituisce al massimo 5 recensioni, scelte da Google.
+
+**Facebook**
+1. Serve un amministratore della Pagina Facebook e un'app Meta con il permesso `pages_read_user_content`.
+2. Genera un token di accesso della Pagina a lunga durata e copia l'ID della Pagina.
+3. Secret: `FB_PAGE_TOKEN` e `FB_PAGE_ID`.
+
+Poi rilancia il workflow "Deploy su GitHub Pages" (Actions → Run workflow).
