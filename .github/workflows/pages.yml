@@ -18,6 +18,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Blocca l'indicizzazione della copia su GitHub Pages
+        run: |
+          for f in site/*.html; do
+            sed -i -E 's#<meta name="robots" content="[^"]*">##' "$f"
+            sed -i 's#<head>#<head>\n<meta name="robots" content="noindex, nofollow">#' "$f"
+          done
+          printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
+          rm -f site/sitemap.xml
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
