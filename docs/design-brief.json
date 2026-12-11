@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-11",
+  "mode": "observed",
+  "entity": {
+    "name": "La giostra di Giocla",
+    "legal_name": { "value": "La giostra di Giocla Srl (P.IVA 05012050653)", "origin": "observed", "confidence": "high", "source": "https://www.lagiostradigiocla.it/" },
+    "sector": "ludoteca / indoor playground / feste per bambini",
+    "product_type": "local service landing page",
+    "locations": [{ "address": "Via Roberto Wenner 65, 84131 Salerno SA", "landmark": "traversa Motorizzazione Civile", "geo": [40.6440871, 14.8457054] }],
+    "market": { "locale": "it-IT", "currency": "EUR", "languages": ["it"] },
+    "founded": "2013 circa (primo anniversario citato nel sito, articolo 2014)",
+    "size": "oltre 600 mq, altezza 8 m",
+    "one_liner": "Ludoteca al coperto a tema castello medievale a Salerno, con feste di compleanno per bambini 0-14 anni."
+  },
+  "sources": [
+    { "url": "https://www.lagiostradigiocla.it/", "type": "official_site", "used_for": ["address", "phones", "structure", "photos", "voice", "logo"], "checked": "2026-12-11" },
+    { "url": "https://it.nextdoor.com/pages/la-giostra-di-giocla/", "type": "directory", "used_for": ["geo", "email", "hours(conflicting)"], "checked": "2026-12-11" },
+    { "url": "http://www.fpcislsalerno.it/servizi/convenzioni-cisl-fp-salerno/la-giostra-di-giocla/", "type": "directory", "used_for": ["phone confirmation"], "checked": "2026-12-11" },
+    { "url": "https://www.gazzettadisalerno.it/giostra-giocla-grande-ludoteca-coperto-salerno-provincia/", "type": "press", "used_for": ["history"], "checked": "2026-12-11" },
+    { "url": "https://www.facebook.com/LaGiostraDiGiocla/", "type": "social", "used_for": ["sameAs"], "checked": "2026-12-11" }
+  ],
+  "offer": {
+    "categories": ["feste di compleanno", "gioco libero", "servizi extra per feste", "laboratori"],
+    "flagship": ["Pacchetti festa 15-40 bambini (330-540 EUR)", "Gioco libero 1 ora 5 EUR"],
+    "price_band": { "value": "330-540 EUR per festa; 7 EUR bambino extra; 5 EUR/ora gioco libero", "origin": "observed", "confidence": "high", "source": "volantino ufficiale (cliente)" },
+    "proof_assets": ["castello medievale reale 600 mq / 8 m", "foto del locale", "ascensore per bambini con disabilità"],
+    "conversion_surface": ["tel:+393387770610", "tel:+393293058145", "WhatsApp 3387770610", "Facebook"],
+    "constraints": ["calzini antiscivolo obbligatori nel playground", "no cibo nelle strutture di gioco"]
+  },
+  "audience": {
+    "segments": [
+      { "label": "Genitori di bambini 2-10 anni a Salerno e provincia", "share": "primary", "trigger": "compleanno in arrivo", "objection": "costo totale e cosa è incluso" },
+      { "label": "Genitori in cerca di gioco al coperto", "share": "secondary", "trigger": "pioggia, pomeriggio libero", "objection": "orari, affollamento" }
+    ],
+    "verbatims": [],
+    "context": { "device": "mobile da Instagram/Facebook", "moment": "sera, pianificazione festa", "reading_level": "semplice" }
+  },
+  "current_identity": {
+    "has_web_presence": true,
+    "palette_observed": [
+      { "hex": "#D41F62", "role": "castello / brand", "rank": 1, "origin": "observed", "source": "volantino + manifesto" },
+      { "hex": "#0B7FB5", "role": "scritta Giocla", "rank": 2, "origin": "observed", "source": "volantino" },
+      { "hex": "#F9CF1A", "role": "accento caldo", "rank": 3, "origin": "observed", "source": "volantino" },
+      { "hex": "#0A4A0A", "role": "colline", "rank": 4, "origin": "observed", "source": "volantino" },
+      { "hex": "#4A2A44", "role": "fondo scuro", "rank": 5, "origin": "observed", "source": "volantino" }
+    ],
+    "type_observed": [{ "family": "blackletter", "usage": "logo", "provider": "n.d.", "origin": "observed", "source": "logo" }],
+    "logo_assets": ["assets/logo/logo-nero-trim.png", "assets/logo/logo-bianco-trim.png"],
+    "imagery_register": "foto reali del playground a tema castello + illustrazione flat cartoon",
+    "voice_sample": ["la più grande struttura gioco coperta di Salerno e provincia", "una ludoteca a misura di bambino", "Non solo parco giochi, ma anche luogo di crescita e formazione."],
+    "issues": ["sito Joomla 2013", "contatti e orari solo in immagine", "nessun prezzo", "nessun Instagram", "orari in conflitto tra fonti"]
+  },
+  "competitors": [
+    { "name": "DiPark", "url": "https://www.dipark.it/", "kind": "local_direct", "positioning": "centro ludico più grande di Salerno, 1200 mq", "palette_impression": "WordPress, foto + emoji", "does_better": "formule festa chiare, contenuti aggiornati" },
+    { "name": "Mirthy's", "url": "https://mirthys.it/", "kind": "local_direct", "positioning": "n.d.", "palette_impression": "n.d.", "does_better": "n.d." },
+    { "name": "Ubalandia", "url": "https://www.reteimprese.it/info_A95908B2", "kind": "local_direct", "positioning": "ludoteca + parco, Pontecagnano", "palette_impression": "directory generica", "does_better": "ampiezza servizi" },
+    { "name": "La Combriccola dei Monelli", "url": "https://www.reteimprese.it/9201", "kind": "benchmark", "positioning": "animazione e ludoteca (MI)", "palette_impression": "directory generica", "does_better": "racconto personale" }
+  ],
+  "sector_signals": {
+    "conventions": ["foto reali", "formule festa", "WhatsApp/telefono", "info pratiche"],
+    "differentiator_space": ["prezzi pubblicati in chiaro", "tema castello coerente tra locale e sito", "sito veloce mobile-first"],
+    "cliches_to_avoid": ["emoji ovunque", "testi lunghi SEO", "arcobaleno senza gerarchia"]
+  },
+  "direction": {
+    "positioning_line": "Feste di compleanno da favola nel castello di Salerno",
+    "style_keywords": ["fairy tale", "playful", "flat illustration", "soft shapes", "clouds", "hills", "kids", "clean"],
+    "palette_proposed": [
+      { "token": "brand", "hex": "#D41F62", "origin": "observed", "rationale": "castello", "contrast_on_surface": "5.03 su #FFF" },
+      { "token": "brand-strong", "hex": "#B8164F", "origin": "proposed", "rationale": "testo fucsia su crema", "contrast_on_surface": "6.43 su #FFF" },
+      { "token": "blue", "hex": "#0B7FB5", "origin": "observed", "rationale": "solo display grande", "contrast_on_surface": "4.45 su #FFF" },
+      { "token": "blue-strong", "hex": "#08679A", "origin": "proposed", "rationale": "link e testo blu", "contrast_on_surface": "6.15 su #FFF" },
+      { "token": "cta", "hex": "#F9CF1A", "origin": "observed", "rationale": "fondo CTA con testo prugna", "contrast_on_surface": "8.19 con #4A2A44" },
+      { "token": "text", "hex": "#4A2A44", "origin": "observed", "rationale": "testo e footer", "contrast_on_surface": "12.31 su #FFF" },
+      { "token": "green", "hex": "#0F5E0F", "origin": "observed", "rationale": "colline, bottone WhatsApp", "contrast_on_surface": "7.99 con #FFF" },
+      { "token": "cream", "hex": "#FFF8EC", "origin": "proposed", "rationale": "fondo sezioni (crema schiarito)", "contrast_on_surface": "11.66 con #4A2A44" }
+    ],
+    "type_proposed": { "headings": "Fredoka (600-700)", "body": "Nunito (400-800)", "rationale": "rotondi e paffuti, ottima leggibilità mobile, supporto latin-ext, self-hosted" },
+    "imagery_direction": "foto reali del castello + illustrazioni SVG di cavaliere, fatina e draghetto",
+    "tone": { "register": "caldo, diretto, giocoso", "person": "voi/tu ai genitori", "avoid": ["frasi rassicuranti sotto i bottoni", "superlativi non verificati"] },
+    "priority_moves": ["prezzi in chiaro", "barra fissa Chiama/WhatsApp su mobile", "foto vere del castello", "JSON-LD LocalBusiness + OfferCatalog"]
+  },
+  "stack": { "detected": "Joomla (sito attuale)", "origin": "observed", "source": "https://www.lagiostradigiocla.it/" },
+  "open_questions": ["orari attuali", "URL Instagram", "uso foto del vecchio sito", "parcheggio", "dominio definitivo"],
+  "low_confidence_fields": ["email", "fisso 089 995 1770", "orari"]
+}

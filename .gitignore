@@ -1,0 +1,7 @@
+*.zip
+assets/logo/logo-nero.png
+assets/logo/logo-bianco.png
+.playwright-mcp/
+.claude/
+PROMPT-sito.md
+node_modules/
