@@ -68,12 +68,14 @@
         var inner='<b>'+String(x.rating).replace('.',',')+'</b>'+stars(x.rating)+'<span>'+esc(NAME[k]||x.label||k)+(x.count?' · '+x.count+' recensioni':'')+'</span>';
         return x.url?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+inner+'</a>':'<span>'+inner+'</span>'}).join('');
       sec.querySelector('[data-reviews-list]').innerHTML=list.map(function(v){
-        var d=v.date?new Date(v.date):null;
-        return '<li class="review">'+(v.rating?stars(v.rating):(v.source==='facebook'?'<span class="review-rec">Consigliato</span>':''))+'<blockquote><p>'+esc(v.text)+'</p></blockquote>'+
+        var yr=/^\d{4}$/.test(String(v.date||'')), d=v.date&&!yr?new Date(v.date):null;
+        return '<li class="review">'+(v.rating?stars(v.rating):(v.source==='facebook'?'<span class="review-rec">Consigliato</span>':''))+'<blockquote><p>'+esc(v.text)+'</p></blockquote><button type="button" class="review-more" aria-expanded="false" hidden>Leggi tutto</button>'+
           '<footer><span class="review-avatar" aria-hidden="true">'+esc((v.author||'?').charAt(0).toUpperCase())+'</span><span><cite>'+esc(v.author)+'</cite>'+
-          '<small>'+esc(NAME[v.source]||v.label||'')+(d&&!isNaN(d)?' · '+fmt.format(d):'')+'</small></span></footer></li>';
+          '<small>'+esc(NAME[v.source]||v.label||'')+(yr?' · '+v.date:(d&&!isNaN(d)?' · '+fmt.format(d):''))+'</small></span></footer></li>';
       }).join('');
       sec.hidden=false;
+      [].forEach.call(sec.querySelectorAll('.review'),function(c){var q=c.querySelector('blockquote'),b=c.querySelector('.review-more');
+        if(q.scrollHeight>q.clientHeight+2){b.hidden=false;b.addEventListener('click',function(){var o=c.classList.toggle('is-open');b.setAttribute('aria-expanded',o);b.textContent=o?'Mostra meno':'Leggi tutto'})}});
     }).catch(function(){});
   },{rootMargin:'600px'});
   io.observe(document.getElementById('instagram')||document.body);
