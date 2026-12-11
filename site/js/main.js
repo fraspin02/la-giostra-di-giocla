@@ -1,9 +1,11 @@
 (function(){
   var t=document.querySelector('.nav-toggle'),m=document.getElementById('menu');
-  if(t&&m){
-    t.addEventListener('click',function(){var o=t.getAttribute('aria-expanded')==='true';t.setAttribute('aria-expanded',String(!o));m.classList.toggle('is-open',!o);});
-    m.addEventListener('click',function(e){if(e.target.closest('a')){t.setAttribute('aria-expanded','false');m.classList.remove('is-open');}});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('is-open')){t.setAttribute('aria-expanded','false');m.classList.remove('is-open');t.focus();}});
+  if(t&&m&&m.showModal){
+    var close=function(){if(m.open)m.close();};
+    t.addEventListener('click',function(){m.showModal();t.setAttribute('aria-expanded','true');});
+    m.addEventListener('close',function(){t.setAttribute('aria-expanded','false');t.focus({preventScroll:true});});
+    m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-close-menu]')||e.target.closest('a[href^="#"]'))close();});
+    matchMedia('(min-width:1100px)').addEventListener('change',function(q){if(q.matches)close();});
   }
   var b=document.querySelector('[data-load-map]');
   if(b){b.addEventListener('click',function(){
