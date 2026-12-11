@@ -26,7 +26,12 @@
   var grid=document.querySelector('[data-ig]');if(!grid||!('IntersectionObserver' in window))return;
   var io=new IntersectionObserver(function(en){
     if(!en[0].isIntersecting)return;io.disconnect();
-    fetch('data/instagram.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){
+    var get=function(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()})};
+    // Anteprima su GitHub Pages: senza post reali mostra post di esempio.
+    get('data/instagram.json').then(function(j){
+      if((j.posts||[]).length||!/\.github\.io$/.test(location.hostname))return j;
+      return get('data/instagram-esempio.json');
+    }).then(function(j){
       var posts=(j.posts||[]).slice(0,8);if(!posts.length)return;
       grid.innerHTML=posts.map(function(p){
         var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};var cap=(p.caption||'').replace(/\s+/g,' ').trim(), alt=esc(cap?cap.slice(0,120):'Post Instagram de La giostra di Giocla');

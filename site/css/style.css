@@ -75,7 +75,7 @@ a:hover{color:var(--fuchsia-strong)}
 .site-header{transition:background-color .35s ease,box-shadow .35s ease,border-color .35s ease}
 .nav-toggle,.header-call{transition:transform .2s var(--ease-out),color .3s ease}
 .overlay-header .site-header{position:fixed;left:0;right:0;background:transparent;border-bottom-color:transparent}
-.overlay-header .site-header.is-scrolled{background:#DDF8FF;border-bottom-color:rgba(74,42,68,.08);box-shadow:0 10px 24px -18px rgba(74,42,68,.45)}
+.overlay-header .site-header.is-scrolled{background:var(--white);border-bottom-color:rgba(74,42,68,.08);box-shadow:0 10px 24px -18px rgba(74,42,68,.45)}
 .header-on-dark .site-header:not(.is-scrolled) .nav-toggle,
 .header-on-dark .site-header:not(.is-scrolled) .header-call{color:var(--white)}
 .brand{position:relative}
