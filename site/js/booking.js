@@ -77,9 +77,9 @@
       var isBusy=b.indexOf(s.id)>-1;
       if(MODE==='admin'){
         html+='<li class="slot"><button type="button" class="slot-btn'+(isBusy?' is-busy':'')+'" data-toggle="'+s.id+'" aria-pressed="'+isBusy+'"><span>'+s.label+'</span><span class="slot-state">'+(isBusy?'Occupato':'Libero')+'</span></button></li>';
-      }else{
+      }else if(!isBusy){
         var id='fascia-'+s.id;
-        html+='<li class="slot"><input type="radio" name="fascia" id="'+id+'" value="'+s.label+'"'+(isBusy?' disabled':'')+'><label for="'+id+'"><span>'+s.label+'</span><span class="slot-state">'+(isBusy?'Occupato':'Libero')+'</span></label></li>';
+        html+='<li class="slot"><input type="radio" name="fascia" id="'+id+'" value="'+s.label+'"><label for="'+id+'"><span>'+s.label+'</span><span class="slot-state">Libero</span></label></li>';
       }
     });
     slotsEl.innerHTML=html+'</ul>';
