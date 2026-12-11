@@ -1,0 +1,23 @@
+{
+  "_nota": "ESEMPIO. Fasce e date occupate sono dimostrative: in futuro arriveranno dal backend.",
+  "fasce": {
+    "feriali": [
+      { "id": "pom", "label": "16:30 – 19:00" }
+    ],
+    "weekend": [
+      { "id": "mat", "label": "10:00 – 13:00" },
+      { "id": "pom", "label": "16:30 – 19:00" }
+    ]
+  },
+  "occupati": {
+    "2026-12-12": ["mat", "pom"],
+    "2026-12-13": ["pom"],
+    "2026-12-18": ["pom"],
+    "2026-12-19": ["mat", "pom"],
+    "2026-12-20": ["mat"],
+    "2027-01-09": ["pom"],
+    "2027-01-10": ["mat", "pom"],
+    "2027-01-16": ["mat", "pom"],
+    "2027-01-22": ["pom"]
+  }
+}

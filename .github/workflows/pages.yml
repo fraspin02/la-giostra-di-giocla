@@ -2,6 +2,8 @@ name: Deploy su GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '0 5 * * *'   # aggiorna i post Instagram ogni giorno
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,8 +15,20 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      IG_TOKEN: ${{ secrets.IG_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        if: ${{ env.IG_TOKEN != '' }}
+        with:
+          node-version: 22
+      - name: Ultimi post Instagram
+        if: ${{ env.IG_TOKEN != '' }}
+        continue-on-error: true
+        run: |
+          npm install --no-save --no-package-lock sharp
+          node scripts/fetch-instagram.mjs
       - name: Blocca l'indicizzazione della copia su GitHub Pages
         run: |
           for f in site/*.html; do
