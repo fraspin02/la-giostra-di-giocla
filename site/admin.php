@@ -141,29 +141,27 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
 <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/admin.css') ?>">
 </head>
-<body class="admin">
+<body class="admin <?= $stato === 'dashboard' ? 'adm-body' : 'adm-login-body' ?>">
 <?php include __DIR__ . '/inc/sprite.php'; ?>
-
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="./"><img src="img/logo-giocla-320.webp" width="1451" height="1493" alt="La giostra di Giocla, vai al sito"></a>
-<?php if ($stato === 'dashboard' && !statica()): ?>
-    <form method="post" class="admin-logout">
-      <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="logout">
-      <button class="btn btn--ghost" type="submit">Esci</button>
-    </form>
-<?php endif; ?>
-  </div>
-</header>
-
-<main class="section section--cream">
-  <div class="container admin-wrap">
-<?php if ($flash): ?>
-    <p class="admin-flash<?= $flash[1] ? '' : ' is-error' ?>" role="<?= $flash[1] ? 'status' : 'alert' ?>"><?= e($flash[0]) ?></p>
-<?php endif; ?>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="a-euro" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M17.5 6.2A7 7 0 1 0 17.5 17.8M4 10h9.5M4 14h9.5"/></symbol>
+    <symbol id="a-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="a-gift" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" d="M12 7C10 3 6.5 3.5 7 6c.3 1 2 1 5 1Zm0 0c2-4 5.5-3.5 5-1-.3 1-2 1-5 1Z"/></symbol>
+    <symbol id="a-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="a-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="a-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+    <symbol id="a-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+  </defs>
+</svg>
 
 <?php if ($stato !== 'dashboard'): ?>
+<main class="adm-login-wrap">
     <div class="b-card admin-login">
+      <img class="adm-login-logo" src="img/logo-giocla-320.webp" width="1451" height="1493" alt="La giostra di Giocla">
+<?php if ($flash): ?>
+      <p class="admin-flash<?= $flash[1] ? '' : ' is-error' ?>" role="<?= $flash[1] ? 'status' : 'alert' ?>"><?= e($flash[0]) ?></p>
+<?php endif; ?>
       <h1><?= $stato === 'setup' ? 'Crea la password del gestore' : 'Area gestore' ?></h1>
       <form method="post">
         <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
@@ -181,16 +179,56 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
         <button class="btn btn--fuchsia" type="submit"><?= $stato === 'setup' ? 'Crea password' : 'Entra' ?></button>
       </form>
     </div>
+</main>
 <?php else: ?>
+<div class="adm">
+  <header class="adm-top">
+    <button class="adm-burger" type="button" aria-expanded="false" aria-controls="adm-menu" data-adm-toggle>
+      <svg aria-hidden="true"><use href="#i-menu"/></svg><span class="visually-hidden">Apri il menu</span>
+    </button>
+    <p class="adm-top-title" data-adm-title>Area gestore</p>
+    <img class="adm-top-logo" src="img/logo-giocla-320.webp" width="1451" height="1493" alt="">
+  </header>
+
+  <aside class="adm-side" id="adm-menu" aria-label="Menu area gestore">
+    <div class="adm-side-head">
+      <img src="img/logo-giocla-320.webp" width="1451" height="1493" alt="La giostra di Giocla">
+      <button class="adm-close" type="button" data-adm-close><svg aria-hidden="true"><use href="#i-close"/></svg><span class="visually-hidden">Chiudi il menu</span></button>
+    </div>
+    <nav class="adm-nav" aria-label="Sezioni">
+          <a href="#calendario" data-adm-link><svg aria-hidden="true"><use href="#m-cal"/></svg>Calendario</a>
+          <a href="#prezzi" data-adm-link><svg aria-hidden="true"><use href="#a-euro"/></svg>Prezzi</a>
+          <a href="#fasce" data-adm-link><svg aria-hidden="true"><use href="#a-clock"/></svg>Fasce orarie</a>
+          <a href="#pacchetto" data-adm-link><svg aria-hidden="true"><use href="#a-gift"/></svg>Pacchetto</a>
+          <a href="#servizi" data-adm-link><svg aria-hidden="true"><use href="#m-star"/></svg>Servizi extra</a>
+          <a href="#password" data-adm-link><svg aria-hidden="true"><use href="#a-lock"/></svg>Password</a>
+<?php if (!statica()): ?>
+          <a href="#backup" data-adm-link><svg aria-hidden="true"><use href="#a-download"/></svg>Backup</a>
+<?php endif; ?>
+    </nav>
+    <div class="adm-side-foot">
+      <a href="./" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#a-ext"/></svg>Vai al sito</a>
+<?php if (!statica()): ?>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="logout">
+        <button type="submit"><svg aria-hidden="true"><use href="#a-out"/></svg>Esci</button>
+      </form>
+<?php endif; ?>
+    </div>
+  </aside>
+  <div class="adm-overlay" data-adm-overlay hidden></div>
+
+  <main class="adm-main">
+    <h1 class="visually-hidden">Area gestore</h1>
+<?php if ($flash): ?>
+    <p class="admin-flash<?= $flash[1] ? '' : ' is-error' ?>" role="<?= $flash[1] ? 'status' : 'alert' ?>"><?= e($flash[0]) ?></p>
+<?php endif; ?>
 <?php if (statica()): ?>
     <p class="admin-note">Anteprima: le modifiche non vengono salvate.</p>
 <?php endif; ?>
-    <nav class="admin-nav" aria-label="Sezioni">
-      <a href="#calendario">Calendario</a><a href="#prezzi">Prezzi</a><a href="#fasce">Fasce orarie</a><a href="#pacchetto">Pacchetto</a><a href="#servizi">Servizi extra</a><a href="#password">Password</a><?= statica() ? '' : '<a href="#backup">Backup</a>' ?>
-    </nav>
-
-    <section class="b-card admin-sec" id="calendario" aria-labelledby="t-cal">
-      <h2 id="t-cal">Calendario feste</h2>
+      <section class="adm-panel" id="calendario" data-title="Calendario feste" aria-labelledby="t-calendario">
+        <h2 id="t-calendario" class="adm-panel-title"><svg aria-hidden="true"><use href="#m-cal"/></svg>Calendario feste</h2>
+        <div class="b-card adm-card">
       <div data-booking data-mode="admin"<?= statica() ? ' data-static' : '' ?>>
         <div class="cal" data-cal></div>
         <ul class="cal-legend" aria-label="Legenda">
@@ -201,10 +239,11 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
         </ul>
         <div class="slots" data-slots aria-live="polite"></div>
       </div>
-    </section>
-
-    <section class="b-card admin-sec" id="prezzi" aria-labelledby="t-prezzi">
-      <h2 id="t-prezzi">Prezzi</h2>
+        </div>
+      </section>
+      <section class="adm-panel" id="prezzi" data-title="Prezzi" aria-labelledby="t-prezzi">
+        <h2 id="t-prezzi" class="adm-panel-title"><svg aria-hidden="true"><use href="#a-euro"/></svg>Prezzi</h2>
+        <div class="b-card adm-card">
       <form method="post">
         <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="prezzi">
         <table class="admin-table">
@@ -233,10 +272,11 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
         </div>
         <button class="btn btn--fuchsia" type="submit">Salva prezzi</button>
       </form>
-    </section>
-
-    <section class="b-card admin-sec" id="fasce" aria-labelledby="t-fasce">
-      <h2 id="t-fasce">Fasce orarie</h2>
+        </div>
+      </section>
+      <section class="adm-panel" id="fasce" data-title="Fasce orarie" aria-labelledby="t-fasce">
+        <h2 id="t-fasce" class="adm-panel-title"><svg aria-hidden="true"><use href="#a-clock"/></svg>Fasce orarie</h2>
+        <div class="b-card adm-card">
       <form method="post">
         <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="fasce">
 <?php foreach (['feriali' => 'Lunedì–Venerdì', 'weekend' => 'Sabato–Domenica'] as $g => $titolo): ?>
@@ -252,10 +292,11 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
 <?php endforeach; ?>
         <button class="btn btn--fuchsia" type="submit">Salva fasce</button>
       </form>
-    </section>
-
-    <section class="b-card admin-sec" id="pacchetto" aria-labelledby="t-pacc">
-      <h2 id="t-pacc">Pacchetto festa</h2>
+        </div>
+      </section>
+      <section class="adm-panel" id="pacchetto" data-title="Pacchetto festa" aria-labelledby="t-pacchetto">
+        <h2 id="t-pacchetto" class="adm-panel-title"><svg aria-hidden="true"><use href="#a-gift"/></svg>Pacchetto festa</h2>
+        <div class="b-card adm-card">
       <form method="post">
         <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="pacchetto">
         <div class="field">
@@ -268,10 +309,11 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
         </div>
         <button class="btn btn--fuchsia" type="submit">Salva pacchetto</button>
       </form>
-    </section>
-
-    <section class="b-card admin-sec" id="servizi" aria-labelledby="t-serv">
-      <h2 id="t-serv">Servizi extra</h2>
+        </div>
+      </section>
+      <section class="adm-panel" id="servizi" data-title="Servizi extra" aria-labelledby="t-servizi">
+        <h2 id="t-servizi" class="adm-panel-title"><svg aria-hidden="true"><use href="#m-star"/></svg>Servizi extra</h2>
+        <div class="b-card adm-card">
       <form method="post">
         <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="servizi">
         <ul class="admin-servizi">
@@ -285,17 +327,18 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
 <?php endforeach; ?>
             </select>
 <?php if ($s): ?>
-            <label class="admin-togli"><input type="checkbox" name="togli[<?= $i ?>]" value="1"> Togli</label>
+            <label class="admin-togli"><input type="checkbox" name="togli[<?= $i ?>]" value="1" aria-label="Togli <?= e($s['nome']) ?>"><span aria-hidden="true">Togli</span></label>
 <?php endif; ?>
           </li>
 <?php endforeach; ?>
         </ul>
         <button class="btn btn--fuchsia" type="submit">Salva servizi</button>
       </form>
-    </section>
-
-    <section class="b-card admin-sec" id="password" aria-labelledby="t-pw">
-      <h2 id="t-pw">Cambia password</h2>
+        </div>
+      </section>
+      <section class="adm-panel" id="password" data-title="Cambia password" aria-labelledby="t-password">
+        <h2 id="t-password" class="adm-panel-title"><svg aria-hidden="true"><use href="#a-lock"/></svg>Cambia password</h2>
+        <div class="b-card adm-card">
       <form method="post">
         <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="password">
         <div class="field">
@@ -314,22 +357,23 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
         </div>
         <button class="btn btn--fuchsia" type="submit">Cambia password</button>
       </form>
-    </section>
-
+        </div>
+      </section>
 <?php if (!statica()): ?>
-    <section class="b-card admin-sec" id="backup" aria-labelledby="t-bk">
-      <h2 id="t-bk">Backup</h2>
+      <section class="adm-panel" id="backup" data-title="Backup" aria-labelledby="t-backup">
+        <h2 id="t-backup" class="adm-panel-title"><svg aria-hidden="true"><use href="#a-download"/></svg>Backup</h2>
+        <div class="b-card adm-card">
       <a class="btn btn--ghost" href="api.php?a=backup">Scarica il backup dei dati</a>
-    </section>
+        </div>
+      </section>
 <?php endif; ?>
-<?php endif; ?>
-  </div>
-</main>
-<?php if ($stato === 'dashboard'): ?>
+  </main>
+</div>
 <script src="<?= asset('js/booking.js') ?>" defer></script>
-<?php endif; ?>
+<script src="<?= asset('js/admin.js') ?>" defer></script>
 <?php if (statica()): ?>
 <script>document.addEventListener('submit',function(e){e.preventDefault()});</script>
+<?php endif; ?>
 <?php endif; ?>
 </body>
 </html>

@@ -1,29 +1,92 @@
 /* Area gestore */
-
-.admin .header-inner{display:flex;justify-content:space-between;align-items:center}
-.admin-wrap{max-width:46rem}
-.admin-sec{margin-bottom:1.5rem;scroll-margin-top:6rem}
-.admin-sec h2{font-size:clamp(1.5rem,4vw,1.9rem)}
-.admin-login{max-width:26rem;margin:2rem auto}
-.admin-login h1{font-size:clamp(1.6rem,5vw,2.1rem)}
+.admin{background:var(--cream-soft)}
 .admin input[type=password],.admin-table input,.admin-servizi input[type=text],.admin-servizi select{width:100%;min-height:46px;padding:.55rem .8rem;border-radius:12px;border:2px solid rgba(74,42,68,.2);background:var(--white);font:500 1.02rem var(--font-body);color:var(--plum-ink)}
 .admin input:focus-visible,.admin select:focus-visible{outline:3px solid var(--blue-strong);outline-offset:1px;border-color:var(--blue-strong)}
-.admin-nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.25rem}
-.admin-nav a{padding:.4rem .85rem;border-radius:999px;background:var(--white);color:var(--plum-ink);font-weight:800;text-decoration:none;box-shadow:var(--shadow-clay)}
 .admin-flash{margin:0 0 1.25rem;padding:.8rem 1rem;border-radius:14px;background:#DDF5DD;color:#0F5E0F;font-weight:800}
 .admin-flash.is-error{background:#FDE2E2;color:var(--red)}
+
+/* Login */
+.adm-login-wrap{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:1.25rem;background:var(--sky-soft)}
+.admin-login{width:100%;max-width:25rem;text-align:left}
+.adm-login-logo{display:block;width:96px;height:auto;margin:0 auto 1rem}
+.admin-login h1{font-size:clamp(1.5rem,5vw,1.9rem);text-align:center}
+.admin-login .btn{width:100%;justify-content:center}
+
+/* Struttura */
+.adm{display:grid;grid-template-columns:1fr;min-height:100vh;min-height:100dvh}
+.adm-main{padding:1.25rem 1rem 3rem;min-width:0;max-width:52rem;width:100%;margin:0 auto}
+
+/* Barra in alto (telefono) */
+.adm-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:.75rem;padding:.6rem 1rem;background:var(--sky-soft);border-bottom:1px solid rgba(74,42,68,.1)}
+.adm-burger{display:inline-grid;place-items:center;width:46px;height:46px;border:0;border-radius:14px;background:var(--white);color:var(--plum-ink);box-shadow:var(--shadow-press);cursor:pointer}
+.adm-burger svg{width:24px;height:24px}
+.adm-top-title{margin:0;flex:1;font-family:var(--font-display);font-weight:700;font-size:1.2rem;color:var(--plum-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-top-logo{width:44px;height:auto}
+
+/* Menu laterale */
+.adm-side{position:fixed;inset:0 auto 0 0;z-index:50;width:min(18rem,85vw);display:flex;flex-direction:column;padding:1rem .85rem;background:var(--plum-ink);color:#fff;overflow-y:auto;transform:translateX(-100%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s}
+.adm-menu-open .adm-side{transform:none;visibility:visible;transition:transform .25s ease}
+.adm-overlay{position:fixed;inset:0;z-index:40;background:rgba(46,26,43,.55)}
+.adm-menu-open{overflow:hidden}
+.adm-side-head{display:flex;align-items:center;justify-content:space-between;padding:.25rem .5rem 1rem}
+.adm-side-head img{width:64px;height:auto}
+.adm-close{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.adm-close svg{width:22px;height:22px}
+.adm-nav{display:grid;gap:.25rem}
+.adm-nav a,.adm-side-foot a,.adm-side-foot button{display:flex;align-items:center;gap:.75rem;min-height:48px;padding:.6rem .85rem;border-radius:14px;color:#fff;font:700 1.02rem var(--font-body);text-decoration:none;background:none;border:0;width:100%;text-align:left;cursor:pointer}
+.adm-nav svg,.adm-side-foot svg{width:22px;height:22px;flex:none;opacity:.9}
+.adm-nav a:hover,.adm-side-foot a:hover,.adm-side-foot button:hover{background:rgba(255,255,255,.1)}
+.adm-nav a[aria-current]{background:var(--fuchsia);box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
+.adm-nav a:focus-visible,.adm-side-foot a:focus-visible,.adm-side-foot button:focus-visible,.adm-close:focus-visible,.adm-burger:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.adm-side-foot{margin-top:auto;padding-top:1rem;border-top:1px solid rgba(255,255,255,.15);display:grid;gap:.25rem}
+.adm-side-foot form{margin:0}
+
+/* Sezioni */
+.adm-panel{scroll-margin-top:5rem}
+.adm-js .adm-panel[hidden]{display:none}
+.adm-panel+.adm-panel{margin-top:2rem}
+.adm-js .adm-panel+.adm-panel{margin-top:0}
+.adm-panel-title{display:flex;align-items:center;gap:.6rem;margin:0 0 1rem;font-size:clamp(1.5rem,4vw,2rem)}
+.adm-panel-title svg{width:1.4em;height:1.4em;padding:.25em;border-radius:12px;background:var(--fuchsia);color:#fff;flex:none}
+.adm-panel-title:focus{outline:none}
+.adm-card{padding:1.25rem 1rem}
+.adm-card>form>.btn,.adm-card>.btn{margin-top:.5rem}
+
+/* Prezzi */
 .admin-table{width:100%;border-collapse:collapse;margin-bottom:1.25rem}
 .admin-table caption{text-align:left;font-weight:800;margin-bottom:.5rem;color:var(--plum-ink)}
-.admin-table th{text-align:left;font-size:.9rem;padding:.25rem .3rem;color:var(--plum-muted)}
-.admin-table td{padding:.25rem .3rem}
-.admin-table td:first-child{width:6.5rem}
-.admin-table td:last-child,.admin-table th:last-child{text-align:center;width:3.5rem}
-.admin-table input[type=checkbox],.admin-togli input{width:1.3rem;height:1.3rem;min-height:0}
-.admin-fs{border:0;padding:0;margin:0 0 1rem}
+.admin-table th{text-align:left;font-size:.85rem;padding:.25rem .25rem;color:var(--plum-muted)}
+.admin-table td{padding:.25rem .25rem}
+.admin-table td:first-child{width:5.5rem}
+.admin-table td:last-child,.admin-table th:last-child{text-align:center;width:3.25rem}
+.admin-table input[type=checkbox],.admin-togli input{width:1.35rem;height:1.35rem;min-height:0;accent-color:var(--fuchsia)}
+
+/* Fasce */
+.admin-fs{border:0;padding:0;margin:0 0 1.25rem}
 .admin-fs legend{font-weight:800;margin-bottom:.5rem;color:var(--plum-ink)}
-.admin-inline{grid-template-columns:7rem 1fr;align-items:center}
+.admin-inline{grid-template-columns:7.5rem 1fr;align-items:center}
+
+/* Servizi */
 .admin-servizi{list-style:none;padding:0;margin:0 0 1.25rem;display:grid;gap:.6rem}
 .admin-servizi li{display:grid;grid-template-columns:2.6rem 1fr 10rem auto;gap:.5rem;align-items:center}
 .admin-servizi svg{width:2.6rem;height:2.6rem}
 .admin-togli{display:flex;align-items:center;gap:.3rem;font-weight:700;font-size:.9rem;white-space:nowrap}
-@media (max-width:560px){.admin-servizi li{grid-template-columns:2.2rem 1fr;}.admin-servizi select{grid-column:2}.admin-togli{grid-column:2}}
+
+/* Telefono */
+@media (max-width:560px){
+  .admin-servizi li{grid-template-columns:2.4rem 1fr auto;padding-bottom:.6rem;border-bottom:1px solid rgba(74,42,68,.1)}
+  .admin-servizi select{grid-column:2/-1}
+  .admin-servizi .admin-togli{grid-row:1;grid-column:3}
+  .admin-inline{grid-template-columns:1fr}
+  .admin-table input{padding:.5rem .55rem}
+}
+
+/* Computer: menu fisso a sinistra */
+@media (min-width:900px){
+  .adm{grid-template-columns:17rem 1fr}
+  .adm-top,.adm-close,.adm-overlay{display:none}
+  .adm-side{position:sticky;top:0;height:100vh;height:100dvh;width:auto;transform:none;visibility:visible;transition:none}
+  .adm-main{padding:2.5rem 2rem 4rem}
+  .adm-card{padding:1.75rem}
+}
+@media (prefers-reduced-motion:reduce){.adm-side,.adm-menu-open .adm-side{transition:none}}
