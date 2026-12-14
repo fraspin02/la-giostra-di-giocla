@@ -4,25 +4,25 @@
     "feriali": [
       {
         "id": "pom",
-        "label": "Pomeriggio"
+        "label": "Pomeriggio 16:00 – 19:00"
       },
       {
         "id": "sera",
-        "label": "Sera"
+        "label": "Sera 19:30 – 22:30"
       }
     ],
     "weekend": [
       {
         "id": "mat",
-        "label": "Mattina"
+        "label": "Mattina 10:00 – 13:00"
       },
       {
         "id": "pom",
-        "label": "Pomeriggio"
+        "label": "Pomeriggio 16:00 – 19:00"
       },
       {
         "id": "sera",
-        "label": "Sera"
+        "label": "Sera 19:30 – 22:30"
       }
     ]
   },
