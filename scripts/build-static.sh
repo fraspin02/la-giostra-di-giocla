@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Anteprima statica per GitHub Pages: genera index.html, admin.html e data/calendario.json
+# Anteprima statica per GitHub Pages: genera index.html, admin.html, modifica.html e data/calendario.json
 # dalla versione PHP (con i valori iniziali del database), poi toglie i file PHP.
 # Uso: scripts/build-static.sh [cartella]   (default: site — la modifica sul posto)
 set -euo pipefail
@@ -10,6 +10,7 @@ TMP_DB_DIR="$DIR/private"
 
 "$PHP" "$DIR/index.php" > "$DIR/index.html"
 "$PHP" "$DIR/admin.php" > "$DIR/admin.html"
+GIOCLA_EDIT=1 "$PHP" "$DIR/index.php" > "$DIR/modifica.html"
 mkdir -p "$DIR/data"
 "$PHP" -r '
 require $argv[1] . "/inc/app.php";
@@ -22,5 +23,7 @@ echo json_encode(["fasce" => fasce_pubbliche(impostazioni()["fasce"]), "occupati
 
 grep -q 'data-static' "$DIR/index.html"
 grep -q 'data-static' "$DIR/admin.html"
+grep -q 'editor.js' "$DIR/modifica.html"
+! grep -q 'editor.js' "$DIR/index.html"
 rm -rf "$DIR"/*.php "$DIR/inc" "$TMP_DB_DIR"
 echo "Anteprima statica pronta in $DIR"

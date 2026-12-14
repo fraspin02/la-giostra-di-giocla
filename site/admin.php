@@ -178,6 +178,7 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
     <symbol id="a-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
     <symbol id="a-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
     <symbol id="a-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></symbol>
+    <symbol id="a-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4"/></symbol>
     <symbol id="a-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
   </defs>
 </svg>
@@ -229,6 +230,7 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
           <a href="#pacchetto" data-adm-link><svg aria-hidden="true"><use href="#a-gift"/></svg>Pacchetto</a>
           <a href="#servizi" data-adm-link><svg aria-hidden="true"><use href="#m-star"/></svg>Servizi extra</a>
           <a href="#password" data-adm-link><svg aria-hidden="true"><use href="#a-lock"/></svg>Password</a>
+          <a href="<?= statica() ? 'modifica.html' : './?modifica' ?>"><svg aria-hidden="true"><use href="#a-pen"/></svg>Testi del sito</a>
 <?php if (!statica()): ?>
           <a href="#backup" data-adm-link><svg aria-hidden="true"><use href="#a-download"/></svg>Backup</a>
 <?php endif; ?>

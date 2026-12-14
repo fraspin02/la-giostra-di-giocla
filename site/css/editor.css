@@ -1,0 +1,17 @@
+/* Modifica dei testi sulla pagina */
+.ed-on [data-t]{outline:2px dashed rgba(212,31,98,.6);outline-offset:3px;border-radius:4px;cursor:text}
+.ed-on .hero [data-t],.ed-on .on-dark [data-t]{outline-color:rgba(249,207,26,.95)}
+.ed-on [data-t]:hover{outline-color:#D41F62;background:rgba(212,31,98,.07)}
+.ed-on [data-t].ed-changed{outline:2px solid #F9CF1A}
+.ed-on [data-t]:focus{outline:3px solid #0B7FB5;background:#fff;color:#2E1A2B;text-shadow:none}
+.ed-on body{padding-bottom:6rem}
+.ed-bar{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:1000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;width:max-content;max-width:calc(100vw - 1rem);padding:.55rem .65rem;border-radius:20px;background:#2E1A2B;color:#fff;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);font-family:var(--font-body)}
+.ed-title{font-weight:800;padding:0 .35rem}
+.ed-status{font-weight:800;font-size:.9rem;color:#F9CF1A}
+.ed-status:empty{display:none}
+.ed-btn{display:inline-flex;align-items:center;min-height:44px;padding:.5rem 1rem;border:0;border-radius:14px;font:800 .95rem var(--font-body);text-decoration:none;cursor:pointer}
+.ed-btn--save{background:#D41F62;color:#fff}
+.ed-btn--ghost{background:rgba(255,255,255,.14);color:#fff}
+.ed-btn:disabled{opacity:.45;cursor:default}
+.ed-btn:focus-visible{outline:3px solid #96FAF8;outline-offset:2px}
+@media (max-width:600px){.ed-title{display:none}.ed-bar{bottom:.5rem;gap:.3rem;flex-wrap:nowrap;padding:.45rem}.ed-status{font-size:.8rem;white-space:nowrap}.ed-btn{padding:.5rem .65rem;font-size:.84rem;white-space:nowrap}}

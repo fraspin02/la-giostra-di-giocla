@@ -104,6 +104,24 @@ function occupati(): array {
     return $out;
 }
 
+/* ---- Testi della home (modificabili sulla pagina) ---- */
+function testi_default(): array {
+    static $d = null;
+    return $d ??= require __DIR__ . '/testi.php';
+}
+function testi_salvati(): array {
+    $v = db()->query("SELECT valore FROM impostazioni WHERE chiave = 'testi'")->fetchColumn();
+    return $v ? (json_decode($v, true) ?: []) : [];
+}
+/* Testo da mostrare: quello salvato dal gestore, altrimenti quello di partenza */
+function testo_sito(string $k): string {
+    static $salvati = null;
+    $salvati ??= testi_salvati();
+    $v = trim((string)($salvati[$k] ?? ''));
+    return $v !== '' ? $v : (testi_default()[$k] ?? '');
+}
+function t(string $k): string { return e(testo_sito($k)); }
+
 /* ---- Formattazione ---- */
 function e($s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function eur($n, bool $decimali = false): string {

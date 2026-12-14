@@ -2,6 +2,10 @@
 declare(strict_types=1);
 require __DIR__ . '/inc/app.php';
 $imp = impostazioni();
+// Modalità modifica testi: solo per il gestore loggato (nell'anteprima statica: generata a parte)
+$modifica = statica() ? getenv('GIOCLA_EDIT') === '1' : isset($_GET['modifica']);
+if ($modifica && !statica() && !loggato()) { header('Location: admin.php', true, 303); exit; }
+if ($modifica) header('Cache-Control: no-store');
 $pk = $imp['pacchetti'];
 $da = $pk ? min(array_column($pk, 'feriale')) : 0;
 $fino = $pk ? max(array_merge(array_column($pk, 'feriale'), array_column($pk, 'weekend'))) : 0;
@@ -57,6 +61,11 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
 <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/playground-castello-1200.avif" imagesrcset="img/playground-castello-800.avif 800w, img/playground-castello-1200.avif 1200w" imagesizes="100vw" type="image/avif" fetchpriority="high">
 <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
+<?php if ($modifica): ?>
+<meta name="robots" content="noindex, nofollow">
+<meta name="csrf" content="<?= statica() ? '' : e(csrf()) ?>">
+<link rel="stylesheet" href="<?= asset('css/editor.css') ?>">
+<?php endif; ?>
 
 <script type="application/ld+json">
 {
@@ -190,10 +199,10 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
     </picture>
     <p class="hero-sticker"><span>Feste da<b><?= e(eur($da)) ?></b></span></p>
     <div class="container hero-in">
-      <p class="hero-eyebrow">Ludoteca al coperto · Salerno</p>
-      <h1 id="titolo">Feste di compleanno <span class="h1-line"><em>da favola</em> a Salerno</span></h1>
-      <p class="hero-lead">600 mq di torri, scivoli e percorsi avventura. Animazione, torta e buffet bimbi inclusi.</p>
-      <ul class="hero-facts"><li>0–14 anni</li><li><?= $bmin ?>–<?= $bmax ?> bambini</li><li>Tutto l'anno</li></ul>
+      <p class="hero-eyebrow" data-t="hero.sopratitolo"><?= t('hero.sopratitolo') ?></p>
+      <h1 id="titolo"><span data-t="hero.titolo1"><?= t('hero.titolo1') ?></span> <span class="h1-line"><em data-t="hero.titolo2"><?= t('hero.titolo2') ?></em> <span data-t="hero.titolo3"><?= t('hero.titolo3') ?></span></span></h1>
+      <p class="hero-lead" data-t="hero.testo"><?= t('hero.testo') ?></p>
+      <ul class="hero-facts"><li data-t="hero.eta"><?= t('hero.eta') ?></li><li><?= $bmin ?>–<?= $bmax ?> bambini</li><li data-t="hero.periodo"><?= t('hero.periodo') ?></li></ul>
       <div class="hero-cta">
         <a class="btn" href="#prenota"><svg aria-hidden="true"><use href="#m-cal"/></svg>Prenota</a>
         <a class="btn btn--outline-light" href="tel:+393387770610"><svg aria-hidden="true"><use href="#i-phone"/></svg>Chiama</a>
@@ -207,16 +216,16 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
     <div class="container about-grid">
       <div>
         <div class="section-head">
-          <span class="kicker">La ludoteca</span>
-          <h2 id="t-struttura">Un vero castello in cui giocare</h2>
-          <p>Alla Giostra di Giocla i bambini entrano in un antico castello medievale incantato: torri, mura, percorsi avventura, scivoli classici e scivoli con slittino. Al piano superiore si organizzano spettacoli, laboratori ed eventi.</p>
+          <span class="kicker" data-t="ludoteca.sopratitolo"><?= t('ludoteca.sopratitolo') ?></span>
+          <h2 id="t-struttura" data-t="ludoteca.titolo"><?= t('ludoteca.titolo') ?></h2>
+          <p data-t="ludoteca.testo"><?= t('ludoteca.testo') ?></p>
         </div>
         <ul class="facts">
-          <li class="fact"><strong>600+ mq</strong><span>di gioco al coperto</span></li>
-          <li class="fact"><strong>8 m</strong><span>di altezza</span></li>
-          <li class="fact"><strong>0–14 anni</strong><span>area dedicata ai più piccoli</span></li>
-          <li class="fact"><strong>Tutto l'anno</strong><span>riscaldato e climatizzato</span></li>
-          <li class="fact fact--wide"><svg aria-hidden="true"><use href="#i-lift"/></svg><span>Ascensore speciale per bambini con disabilità</span></li>
+          <li class="fact"><strong data-t="ludoteca.dato1"><?= t('ludoteca.dato1') ?></strong><span data-t="ludoteca.dato1_testo"><?= t('ludoteca.dato1_testo') ?></span></li>
+          <li class="fact"><strong data-t="ludoteca.dato2"><?= t('ludoteca.dato2') ?></strong><span data-t="ludoteca.dato2_testo"><?= t('ludoteca.dato2_testo') ?></span></li>
+          <li class="fact"><strong data-t="ludoteca.dato3"><?= t('ludoteca.dato3') ?></strong><span data-t="ludoteca.dato3_testo"><?= t('ludoteca.dato3_testo') ?></span></li>
+          <li class="fact"><strong data-t="ludoteca.dato4"><?= t('ludoteca.dato4') ?></strong><span data-t="ludoteca.dato4_testo"><?= t('ludoteca.dato4_testo') ?></span></li>
+          <li class="fact fact--wide"><svg aria-hidden="true"><use href="#i-lift"/></svg><span data-t="ludoteca.ascensore"><?= t('ludoteca.ascensore') ?></span></li>
         </ul>
       </div>
       <div class="gallery">
@@ -226,7 +235,7 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
             <source type="image/webp" srcset="img/playground-castello-480.webp 480w, img/playground-castello-800.webp 800w, img/playground-castello-1200.webp 1200w" sizes="(min-width: 860px) 560px, 92vw">
             <img src="img/playground-castello-800.jpg" width="800" height="600" loading="lazy" decoding="async" alt="Il playground della ludoteca: casette colorate, piscina di palline, reti e mura del castello dipinte con scudi rossi">
           </picture>
-          <figcaption>Il playground</figcaption>
+          <figcaption data-t="ludoteca.foto1"><?= t('ludoteca.foto1') ?></figcaption>
         </figure>
         <figure>
           <picture>
@@ -234,7 +243,7 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
             <source type="image/webp" srcset="img/sala-feste-castello-480.webp 480w, img/sala-feste-castello-800.webp 800w" sizes="(min-width: 860px) 280px, 46vw">
             <img src="img/sala-feste-castello-480.jpg" width="480" height="360" loading="lazy" decoding="async" alt="Angolo festa con palloncini, farfalle e sedioline colorate accanto alle mura in pietra del castello">
           </picture>
-          <figcaption>La sala feste</figcaption>
+          <figcaption data-t="ludoteca.foto2"><?= t('ludoteca.foto2') ?></figcaption>
         </figure>
         <figure>
           <picture>
@@ -242,7 +251,7 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
             <source type="image/webp" srcset="img/torre-castello-480.webp 480w, img/torre-castello-800.webp 800w" sizes="(min-width: 860px) 280px, 46vw">
             <img src="img/torre-castello-480.jpg" width="480" height="360" loading="lazy" decoding="async" alt="La torre e le mura merlate del castello all'interno della ludoteca, con spade incrociate e scudo">
           </picture>
-          <figcaption>La torre</figcaption>
+          <figcaption data-t="ludoteca.foto3"><?= t('ludoteca.foto3') ?></figcaption>
         </figure>
       </div>
     </div>
@@ -253,13 +262,13 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
     <svg class="divider-cloud" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 0h1440v14c-40 22-90 24-130 6-40 26-110 26-150 0-40 22-100 22-140 0-50 30-120 28-160 0-40 24-100 24-140 2-40 24-110 26-150 0-40 22-100 22-140 0-50 28-120 26-160 0-40 20-90 20-130 2-30 14-60 16-90 4Z" fill="#FFF8EC"/></svg>
     <div class="container">
       <div class="section-head center">
-        <span class="kicker">Feste di compleanno</span>
-        <h2 id="t-feste">Pacchetti festa e prezzi</h2>
+        <span class="kicker" data-t="feste.sopratitolo"><?= t('feste.sopratitolo') ?></span>
+        <h2 id="t-feste" data-t="feste.titolo"><?= t('feste.titolo') ?></h2>
       </div>
       <div class="packages-grid">
         <div class="price-card">
           <table class="price-table">
-            <caption>Prezzo del pacchetto</caption>
+            <caption data-t="feste.tabella"><?= t('feste.tabella') ?></caption>
             <thead>
               <tr>
                 <th scope="col">Bambini</th>
@@ -273,12 +282,12 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
 <?php endforeach; ?>
             </tbody>
           </table>
-          <p class="price-extra"><span>Bambino extra oltre il pacchetto</span><strong><?= e(eur($imp['extra_bambino'], true)) ?> cad.</strong></p>
+          <p class="price-extra"><span data-t="feste.extra"><?= t('feste.extra') ?></span><strong><?= e(eur($imp['extra_bambino'], true)) ?> cad.</strong></p>
         </div>
 
         <div class="includes">
           <div class="list-card">
-            <h3><svg aria-hidden="true"><use href="#i-crown"/></svg>Il pacchetto comprende</h3>
+            <h3><svg aria-hidden="true"><use href="#i-crown"/></svg><span data-t="feste.comprende"><?= t('feste.comprende') ?></span></h3>
             <ul class="check-list">
 <?php foreach ($imp['compreso'] as $v): ?>
               <li><svg aria-hidden="true"><use href="#i-check"/></svg><?= e($v) ?></li>
@@ -286,7 +295,7 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
             </ul>
           </div>
           <div class="list-card list-card--out">
-            <h3>Non compreso</h3>
+            <h3 data-t="feste.non_compreso"><?= t('feste.non_compreso') ?></h3>
             <ul class="check-list">
 <?php foreach ($imp['non_compreso'] as $v): ?>
               <li><svg aria-hidden="true"><use href="#i-minus"/></svg><?= e($v) ?></li>
@@ -303,8 +312,8 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
   <section class="section section--cream" id="prenota" aria-labelledby="t-prenota">
     <div class="container">
       <div class="section-head center">
-        <span class="kicker">Prenota la festa</span>
-        <h2 id="t-prenota">Scegli il giorno della festa</h2>
+        <span class="kicker" data-t="prenota.sopratitolo"><?= t('prenota.sopratitolo') ?></span>
+        <h2 id="t-prenota" data-t="prenota.titolo"><?= t('prenota.titolo') ?></h2>
       </div>
       <form class="booking" data-booking data-mode="client"<?= statica() ? ' data-static' : '' ?> data-pacchetti="<?= e(json_encode($pacchetti_js)) ?>" data-extra="<?= e($imp['extra_bambino']) ?>" novalidate>
         <div class="b-errors" data-errors tabindex="-1" role="alert" hidden></div>
@@ -358,10 +367,10 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
     <div class="container">
       <div class="freeplay on-dark">
         <div>
-          <span class="kicker">Gioco libero</span>
-          <h2 id="t-gioco">Un'ora nel castello</h2>
-          <p class="freeplay-price"><span class="big"><?= e(eur($gioco)) ?></span><span class="per">a bambino · 1 ora</span></p>
-          <p class="badge"><svg aria-hidden="true"><use href="#i-sock"/></svg>Calzini antiscivolo obbligatori</p>
+          <span class="kicker" data-t="gioco.sopratitolo"><?= t('gioco.sopratitolo') ?></span>
+          <h2 id="t-gioco" data-t="gioco.titolo"><?= t('gioco.titolo') ?></h2>
+          <p class="freeplay-price"><span class="big"><?= e(eur($gioco)) ?></span><span class="per" data-t="gioco.unita"><?= t('gioco.unita') ?></span></p>
+          <p class="badge"><svg aria-hidden="true"><use href="#i-sock"/></svg><span data-t="gioco.avviso"><?= t('gioco.avviso') ?></span></p>
           <div><a class="btn" href="tel:+393387770610"><svg aria-hidden="true"><use href="#i-phone"/></svg>Chiama</a></div>
         </div>
         <!-- Draghetto -->
@@ -391,15 +400,15 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
   <section class="section section--cream" id="extra" aria-labelledby="t-extra">
     <div class="container">
       <div class="section-head center">
-        <span class="kicker">Servizi opzionali</span>
-        <h2 id="t-extra">Per una festa ancora più magica</h2>
+        <span class="kicker" data-t="extra.sopratitolo"><?= t('extra.sopratitolo') ?></span>
+        <h2 id="t-extra" data-t="extra.titolo"><?= t('extra.titolo') ?></h2>
       </div>
       <ul class="extras">
 <?php foreach ($imp['servizi'] as $sv): ?>
         <li class="extra"><svg aria-hidden="true"><use href="#s-<?= e($sv['icona']) ?>"/></svg><h3><?= e($sv['nome']) ?></h3></li>
 <?php endforeach; ?>
       </ul>
-      <p class="extras-more">…e tanto altro!</p>
+      <p class="extras-more" data-t="extra.chiusura"><?= t('extra.chiusura') ?></p>
     </div>
   </section>
 
@@ -409,8 +418,8 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
     <div class="container">
       <div class="reviews-head">
         <div class="section-head">
-          <span class="kicker">Recensioni</span>
-          <h2 id="t-rec">Cosa dicono le famiglie</h2>
+          <span class="kicker" data-t="recensioni.sopratitolo"><?= t('recensioni.sopratitolo') ?></span>
+          <h2 id="t-rec" data-t="recensioni.titolo"><?= t('recensioni.titolo') ?></h2>
         </div>
         <div class="reviews-score" data-reviews-score></div>
       </div>
@@ -425,7 +434,7 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
       <div class="ig-head">
         <div class="section-head">
           <span class="kicker">@lagiostradigiocla</span>
-          <h2 id="t-ig">Le ultime feste al castello</h2>
+          <h2 id="t-ig" data-t="instagram.titolo"><?= t('instagram.titolo') ?></h2>
         </div>
         <a class="btn btn--ig" href="https://www.instagram.com/lagiostradigiocla/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ig"/></svg>Seguici su Instagram</a>
       </div>
@@ -438,13 +447,13 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
     <div class="container contact-grid">
       <div>
         <div class="section-head">
-          <span class="kicker">Dove siamo</span>
-          <h2 id="t-contatti">Vieni a trovarci al castello</h2>
+          <span class="kicker" data-t="contatti.sopratitolo"><?= t('contatti.sopratitolo') ?></span>
+          <h2 id="t-contatti" data-t="contatti.titolo"><?= t('contatti.titolo') ?></h2>
         </div>
         <ul class="contact-list">
           <li><a class="contact-item" href="https://www.google.com/maps/dir/?api=1&amp;destination=Via%20Roberto%20Wenner%2065%2C%2084131%20Salerno" target="_blank" rel="noopener">
             <span class="ico"><svg aria-hidden="true" style="color:#D41F62"><use href="#i-pin"/></svg></span>
-            <span><strong>Via Roberto Wenner, 65</strong><span>84131 Salerno · traversa Motorizzazione Civile</span></span>
+            <span><strong>Via Roberto Wenner, 65</strong><span data-t="contatti.indicazioni"><?= t('contatti.indicazioni') ?></span></span>
           </a></li>
           <li><a class="contact-item" href="tel:+393387770610">
             <span class="ico"><svg aria-hidden="true" style="color:#08679A"><use href="#i-phone"/></svg></span>
@@ -519,5 +528,8 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
 
 <script src="<?= asset('js/main.js') ?>" defer></script>
 <script src="<?= asset('js/booking.js') ?>" defer></script>
+<?php if ($modifica): ?>
+<script src="<?= asset('js/editor.js') ?>" defer<?= statica() ? ' data-static' : '' ?>></script>
+<?php endif; ?>
 </body>
 </html>

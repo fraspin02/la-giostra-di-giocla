@@ -42,6 +42,24 @@ try {
         rispondi(calendario());
     }
 
+    if ($azione === 'testi' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!csrf_ok($_SERVER['HTTP_X_CSRF'] ?? null)) rispondi(['errore' => 'Sessione scaduta, ricarica la pagina'], 403);
+        $in = json_decode(file_get_contents('php://input') ?: '', true);
+        if (!is_array($in)) rispondi(['errore' => 'Dati non validi'], 422);
+        $def = testi_default();
+        $salvati = testi_salvati();
+        $out = [];
+        foreach ($in as $k => $v) {
+            if (!is_string($k) || !isset($def[$k]) || !is_string($v)) continue;
+            $v = trim(preg_replace('/\s+/u', ' ', $v));
+            $v = function_exists('mb_substr') ? mb_substr($v, 0, 600) : substr($v, 0, 600);
+            if ($v === '' || $v === $def[$k]) unset($salvati[$k]); else $salvati[$k] = $v;
+            $out[$k] = $v !== '' ? $v : $def[$k];
+        }
+        salva_impostazione('testi', (object)$salvati);
+        rispondi(['testi' => $out]);
+    }
+
     if ($azione === 'backup' && $_SERVER['REQUEST_METHOD'] === 'GET') {
         $tmp = tempnam(sys_get_temp_dir(), 'giocla');
         unlink($tmp);
