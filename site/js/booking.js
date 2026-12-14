@@ -188,7 +188,7 @@
       if(E.note.value.trim())lines.push('📝 Messaggio: '+E.note.value.trim());
       lines.push('','Nome: '+E.genitore.value.trim());
       var url='https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join('\n'));
-      var w=window.open(url,'_blank','noopener');if(!w)location.href=url;
+      var w=window.open(url,'_blank');if(w)w.opener=null;else location.href=url;
     });
   }
 
