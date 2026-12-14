@@ -5,6 +5,9 @@ declare(strict_types=1);
 
 const DB_FILE = __DIR__ . '/../private/giocla.sqlite';
 
+/* Anteprima statica (GitHub Pages): le pagine vengono generate in fase di build, senza login. */
+function statica(): bool { return getenv('GIOCLA_STATIC') === '1'; }
+
 function db(): PDO {
     static $pdo = null;
     if ($pdo) return $pdo;

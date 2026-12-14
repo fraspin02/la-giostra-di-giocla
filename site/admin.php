@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/inc/app.php';
 
+if (statica()) $_SERVER['REQUEST_METHOD'] = 'GET';
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow');
@@ -123,7 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
-$stato = !password_impostata() ? 'setup' : (loggato() ? 'dashboard' : 'login');
+$stato = statica() ? 'dashboard' : (!password_impostata() ? 'setup' : (loggato() ? 'dashboard' : 'login'));
 $imp = $stato === 'dashboard' ? impostazioni() : null;
 $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2, ',', '');
 ?>
@@ -146,7 +147,7 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="./"><img src="img/logo-giocla-320.webp" width="1451" height="1493" alt="La giostra di Giocla, vai al sito"></a>
-<?php if ($stato === 'dashboard'): ?>
+<?php if ($stato === 'dashboard' && !statica()): ?>
     <form method="post" class="admin-logout">
       <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="logout">
       <button class="btn btn--ghost" type="submit">Esci</button>
@@ -181,13 +182,16 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
       </form>
     </div>
 <?php else: ?>
+<?php if (statica()): ?>
+    <p class="admin-note">Anteprima: le modifiche non vengono salvate.</p>
+<?php endif; ?>
     <nav class="admin-nav" aria-label="Sezioni">
-      <a href="#calendario">Calendario</a><a href="#prezzi">Prezzi</a><a href="#fasce">Fasce orarie</a><a href="#pacchetto">Pacchetto</a><a href="#servizi">Servizi extra</a><a href="#password">Password</a><a href="#backup">Backup</a>
+      <a href="#calendario">Calendario</a><a href="#prezzi">Prezzi</a><a href="#fasce">Fasce orarie</a><a href="#pacchetto">Pacchetto</a><a href="#servizi">Servizi extra</a><a href="#password">Password</a><?= statica() ? '' : '<a href="#backup">Backup</a>' ?>
     </nav>
 
     <section class="b-card admin-sec" id="calendario" aria-labelledby="t-cal">
       <h2 id="t-cal">Calendario feste</h2>
-      <div data-booking data-mode="admin">
+      <div data-booking data-mode="admin"<?= statica() ? ' data-static' : '' ?>>
         <div class="cal" data-cal></div>
         <ul class="cal-legend" aria-label="Legenda">
           <li><i class="lg-free"></i>Libero</li>
@@ -312,15 +316,20 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
       </form>
     </section>
 
+<?php if (!statica()): ?>
     <section class="b-card admin-sec" id="backup" aria-labelledby="t-bk">
       <h2 id="t-bk">Backup</h2>
       <a class="btn btn--ghost" href="api.php?a=backup">Scarica il backup dei dati</a>
     </section>
 <?php endif; ?>
+<?php endif; ?>
   </div>
 </main>
 <?php if ($stato === 'dashboard'): ?>
 <script src="<?= asset('js/booking.js') ?>" defer></script>
+<?php endif; ?>
+<?php if (statica()): ?>
+<script>document.addEventListener('submit',function(e){e.preventDefault()});</script>
 <?php endif; ?>
 </body>
 </html>

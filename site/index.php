@@ -305,7 +305,7 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
         <span class="kicker">Prenota la festa</span>
         <h2 id="t-prenota">Scegli il giorno della festa</h2>
       </div>
-      <form class="booking" data-booking data-mode="client" data-pacchetti="<?= e(json_encode($pacchetti_js)) ?>" data-extra="<?= e($imp['extra_bambino']) ?>" novalidate>
+      <form class="booking" data-booking data-mode="client"<?= statica() ? ' data-static' : '' ?> data-pacchetti="<?= e(json_encode($pacchetti_js)) ?>" data-extra="<?= e($imp['extra_bambino']) ?>" novalidate>
         <div class="b-errors" data-errors tabindex="-1" role="alert" hidden></div>
         <div class="booking-grid">
           <fieldset class="b-card">

@@ -20,17 +20,27 @@
   function weekend(d){var g=d.getDay();return g===0||g===6}
   function euro(n){var d=n%1?2:0;return n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d})+' €'}
 
-  /* ---- Dati: api.php (database SQLite sul server) ---- */
+  /* ---- Dati: api.php (database SQLite sul server).
+     Anteprima statica (data-static): legge data/calendario.json e salva le modifiche solo in questo browser. ---- */
+  var STATIC=root.hasAttribute('data-static'), DEMO_KEY='giocla-anteprima';
   var Store={
     load:function(){
-      return fetch('api.php?a=calendario',{cache:'no-store'}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(j){
+      return fetch(STATIC?'data/calendario.json':'api.php?a=calendario',{cache:'no-store'}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(j){
+        if(STATIC)try{var d=JSON.parse(localStorage.getItem(DEMO_KEY)||'null');if(d)j.occupati=d}catch(e){}
         j.occupati=j.occupati||{};return j;
       });
     },
-    toggle:function(data,fascia,occupato){
+    toggle:function(giorno,fascia,occupato){
+      if(STATIC){
+        var occ=JSON.parse(JSON.stringify(data.occupati||{})),l=occ[giorno]||[],i=l.indexOf(fascia);
+        if(occupato&&i<0)l.push(fascia);if(!occupato&&i>-1)l.splice(i,1);
+        if(l.length)occ[giorno]=l;else delete occ[giorno];
+        try{localStorage.setItem(DEMO_KEY,JSON.stringify(occ))}catch(e){}
+        return Promise.resolve({fasce:data.fasce,occupati:occ});
+      }
       var m=document.querySelector('meta[name=csrf]');
       return fetch('api.php?a=occupato',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF':m?m.content:''},
-        body:JSON.stringify({data:data,fascia:fascia,occupato:occupato})})
+        body:JSON.stringify({data:giorno,fascia:fascia,occupato:occupato})})
         .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.errore||'Errore');j.occupati=j.occupati||{};return j})});
     }
   };

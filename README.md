@@ -22,6 +22,10 @@ php -d extension=pdo_sqlite -S localhost:5173 -t site site/router.php
 - Login: massimo 5 tentativi sbagliati ogni 15 minuti per indirizzo IP.
 - Il cliente sceglie giorno e fascia e invia la richiesta su WhatsApp: il sito non salva i dati dei clienti.
 
+### Anteprima su GitHub Pages
+
+GitHub Pages non esegue PHP: il workflow `pages.yml` lancia `scripts/build-static.sh`, che genera `index.html`, `admin.html` (area gestore senza login, i moduli non salvano) e `data/calendario.json` con i valori iniziali e qualche fascia occupata di esempio, poi toglie i file PHP. Le modifiche al calendario fatte nell'anteprima restano solo nel browser di chi la usa.
+
 ### Rilascio su hosting condiviso
 
 1. Carica il contenuto di `site/` nella cartella pubblica (su OVH: `www/`), con FTP o file manager.
