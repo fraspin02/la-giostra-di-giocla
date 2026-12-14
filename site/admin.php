@@ -17,9 +17,6 @@ function numero($v): ?float {
     if (str_contains($v, ',')) $v = str_replace(['.', ','], ['', '.'], $v);
     return is_numeric($v) && (float)$v >= 0 ? round((float)$v, 2) : null;
 }
-function righe(string $testo): array {
-    return array_values(array_filter(array_map('trim', preg_split('/\R/', $testo)), fn($r) => $r !== ''));
-}
 function testo(string $v, int $max = 120): string {
     $v = trim(preg_replace('/\s+/u', ' ', $v));
     return function_exists('mb_substr') ? mb_substr($v, 0, $max) : substr($v, 0, $max);
@@ -55,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'prezzi':
             $righe = [];
             foreach ((array)($_POST['bambini'] ?? []) as $i => $b) {
-                if (trim((string)$b) === '' || !empty($_POST['togli'][$i])) continue;
+                if (trim((string)$b) === '') continue;
                 $n = filter_var($b, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 500]]);
                 $f = numero($_POST['feriale'][$i] ?? '');
                 $w = numero($_POST['weekend'][$i] ?? '');
@@ -89,8 +86,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             torna('fasce');
 
         case 'pacchetto':
-            $c = array_map(fn($r) => testo($r), righe((string)($_POST['compreso'] ?? '')));
-            $nc = array_map(fn($r) => testo($r), righe((string)($_POST['non_compreso'] ?? '')));
+            $voci = fn($k) => array_values(array_filter(array_map(fn($r) => testo((string)$r), (array)($_POST[$k] ?? [])), fn($r) => $r !== ''));
+            $c = $voci('compreso');
+            $nc = $voci('non_compreso');
             if (!$c) { flash('Inserisci almeno una voce in "Il pacchetto comprende".', false); torna('pacchetto'); }
             salva_impostazione('compreso', $c);
             salva_impostazione('non_compreso', $nc);
@@ -101,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $out = [];
             foreach ((array)($_POST['nome'] ?? []) as $i => $nome) {
                 $nome = testo((string)$nome, 60);
-                if ($nome === '' || !empty($_POST['togli'][$i])) continue;
+                if ($nome === '') continue;
                 $ic = (string)($_POST['icona'][$i] ?? '');
                 $out[] = ['nome' => $nome, 'icona' => isset(ICONE_SERVIZI[$ic]) ? $ic : 'magia'];
             }
@@ -121,6 +119,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     torna();
 }
+
+function bottone_togli(string $cosa): string {
+    return '<button type="button" class="rep-del" data-rep-del aria-label="Togli ' . e($cosa) . '"><svg aria-hidden="true"><use href="#a-trash"/></svg></button>';
+}
+function riga_pacchetto($i, ?array $p, callable $fmt): void { ?>
+                <li class="rep-row rep-row--prezzi">
+                  <input type="number" name="bambini[<?= $i ?>]" min="1" max="500" inputmode="numeric" required value="<?= $p ? (int)$p['bambini'] : '' ?>" aria-label="Numero bambini">
+                  <input type="text" name="feriale[<?= $i ?>]" inputmode="decimal" required value="<?= $p ? e($fmt($p['feriale'])) : '' ?>" aria-label="Prezzo lunedì-venerdì">
+                  <input type="text" name="weekend[<?= $i ?>]" inputmode="decimal" required value="<?= $p ? e($fmt($p['weekend'])) : '' ?>" aria-label="Prezzo sabato-domenica">
+                  <?= bottone_togli($p ? 'il pacchetto da ' . (int)$p['bambini'] . ' bambini' : 'il pacchetto') ?>
+                </li>
+<?php }
+function riga_voce(string $nome, $i, string $v): void { ?>
+                <li class="rep-row rep-row--voce">
+                  <input type="text" name="<?= $nome ?>[<?= $i ?>]" required maxlength="120" value="<?= e($v) ?>" aria-label="Voce">
+                  <?= bottone_togli($v !== '' ? $v : 'la voce') ?>
+                </li>
+<?php }
+function riga_servizio($i, ?array $s): void { $ic = $s['icona'] ?? 'magia'; ?>
+                <li class="rep-row rep-row--servizio">
+                  <svg class="rep-icon" aria-hidden="true"><use href="#s-<?= e($ic) ?>"/></svg>
+                  <input type="text" name="nome[<?= $i ?>]" required maxlength="60" value="<?= e($s['nome'] ?? '') ?>" aria-label="Nome del servizio">
+                  <select name="icona[<?= $i ?>]" aria-label="Icona" data-icon-select>
+<?php foreach (ICONE_SERVIZI as $k => $n): ?>
+                    <option value="<?= $k ?>"<?= $ic === $k ? ' selected' : '' ?>><?= e($n) ?></option>
+<?php endforeach; ?>
+                  </select>
+                  <?= bottone_togli($s ? $s['nome'] : 'il servizio') ?>
+                </li>
+<?php }
 
 $flash = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -151,6 +179,8 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
     <symbol id="a-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
     <symbol id="a-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
     <symbol id="a-out" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+    <symbol id="a-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="a-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></symbol>
     <symbol id="a-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
   </defs>
 </svg>
@@ -243,36 +273,34 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
       </section>
       <section class="adm-panel" id="prezzi" data-title="Prezzi" aria-labelledby="t-prezzi">
         <h2 id="t-prezzi" class="adm-panel-title"><svg aria-hidden="true"><use href="#a-euro"/></svg>Prezzi</h2>
-        <div class="b-card adm-card">
-      <form method="post">
-        <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="prezzi">
-        <table class="admin-table">
-          <caption>Pacchetti festa</caption>
-          <thead><tr><th scope="col">Bambini</th><th scope="col">Lun–Ven (€)</th><th scope="col">Sab–Dom (€)</th><th scope="col">Togli</th></tr></thead>
-          <tbody>
-<?php foreach (array_merge($imp['pacchetti'], [null, null]) as $i => $p): ?>
-            <tr>
-              <td><input type="number" name="bambini[<?= $i ?>]" min="1" max="500" inputmode="numeric" value="<?= $p ? (int)$p['bambini'] : '' ?>" aria-label="Numero bambini, riga <?= $i + 1 ?>"></td>
-              <td><input type="text" name="feriale[<?= $i ?>]" inputmode="decimal" value="<?= $p ? e($fmt($p['feriale'])) : '' ?>" aria-label="Prezzo lunedì-venerdì, riga <?= $i + 1 ?>"></td>
-              <td><input type="text" name="weekend[<?= $i ?>]" inputmode="decimal" value="<?= $p ? e($fmt($p['weekend'])) : '' ?>" aria-label="Prezzo sabato-domenica, riga <?= $i + 1 ?>"></td>
-              <td><?php if ($p): ?><input type="checkbox" name="togli[<?= $i ?>]" value="1" aria-label="Togli il pacchetto da <?= (int)$p['bambini'] ?> bambini"><?php endif; ?></td>
-            </tr>
-<?php endforeach; ?>
-          </tbody>
-        </table>
-        <div class="field-row">
-          <div class="field">
-            <label for="p-extra">Bambino extra (€)</label>
-            <input type="text" id="p-extra" name="extra_bambino" inputmode="decimal" required value="<?= e($fmt($imp['extra_bambino'])) ?>">
+        <form method="post">
+          <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="prezzi">
+          <div class="b-card adm-card">
+            <h3 class="adm-sub">Pacchetti festa</h3>
+            <div class="rep" data-rep>
+              <div class="rep-head rep-row--prezzi" aria-hidden="true"><span>Bambini</span><span>Lun–Ven (€)</span><span>Sab–Dom (€)</span><span></span></div>
+              <ul class="rep-list" data-rep-list>
+<?php foreach ($imp['pacchetti'] as $i => $p) riga_pacchetto($i, $p, $fmt); ?>
+              </ul>
+              <template data-rep-tpl><?php riga_pacchetto('__i__', null, $fmt); ?></template>
+              <button type="button" class="rep-add" data-rep-add><svg aria-hidden="true"><use href="#a-plus"/></svg>Aggiungi pacchetto</button>
+            </div>
           </div>
-          <div class="field">
-            <label for="p-gioco">Gioco libero, 1 ora (€)</label>
-            <input type="text" id="p-gioco" name="gioco_libero" inputmode="decimal" required value="<?= e($fmt($imp['gioco_libero'])) ?>">
+          <div class="b-card adm-card">
+            <h3 class="adm-sub">Altri prezzi</h3>
+            <div class="field-row">
+              <div class="field">
+                <label for="p-extra">Bambino extra (€)</label>
+                <input type="text" id="p-extra" name="extra_bambino" inputmode="decimal" required value="<?= e($fmt($imp['extra_bambino'])) ?>">
+              </div>
+              <div class="field">
+                <label for="p-gioco">Gioco libero, 1 ora (€)</label>
+                <input type="text" id="p-gioco" name="gioco_libero" inputmode="decimal" required value="<?= e($fmt($imp['gioco_libero'])) ?>">
+              </div>
+            </div>
           </div>
-        </div>
-        <button class="btn btn--fuchsia" type="submit">Salva prezzi</button>
-      </form>
-        </div>
+          <button class="btn btn--fuchsia adm-save" type="submit">Salva prezzi</button>
+        </form>
       </section>
       <section class="adm-panel" id="fasce" data-title="Fasce orarie" aria-labelledby="t-fasce">
         <h2 id="t-fasce" class="adm-panel-title"><svg aria-hidden="true"><use href="#a-clock"/></svg>Fasce orarie</h2>
@@ -296,45 +324,46 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
       </section>
       <section class="adm-panel" id="pacchetto" data-title="Pacchetto festa" aria-labelledby="t-pacchetto">
         <h2 id="t-pacchetto" class="adm-panel-title"><svg aria-hidden="true"><use href="#a-gift"/></svg>Pacchetto festa</h2>
-        <div class="b-card adm-card">
-      <form method="post">
-        <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="pacchetto">
-        <div class="field">
-          <label for="t-comp">Il pacchetto comprende (una voce per riga)</label>
-          <textarea id="t-comp" name="compreso" rows="7"><?= e(implode("\n", $imp['compreso'])) ?></textarea>
-        </div>
-        <div class="field">
-          <label for="t-noncomp">Non compreso (una voce per riga)</label>
-          <textarea id="t-noncomp" name="non_compreso" rows="4"><?= e(implode("\n", $imp['non_compreso'])) ?></textarea>
-        </div>
-        <button class="btn btn--fuchsia" type="submit">Salva pacchetto</button>
-      </form>
-        </div>
+        <form method="post">
+          <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="pacchetto">
+          <div class="b-card adm-card">
+            <h3 class="adm-sub">Il pacchetto comprende</h3>
+            <div class="rep" data-rep>
+              <ul class="rep-list" data-rep-list>
+<?php foreach ($imp['compreso'] as $i => $v) riga_voce('compreso', $i, $v); ?>
+              </ul>
+              <template data-rep-tpl><?php riga_voce('compreso', '__i__', ''); ?></template>
+              <button type="button" class="rep-add" data-rep-add><svg aria-hidden="true"><use href="#a-plus"/></svg>Aggiungi voce</button>
+            </div>
+          </div>
+          <div class="b-card adm-card">
+            <h3 class="adm-sub">Non compreso</h3>
+            <div class="rep" data-rep>
+              <ul class="rep-list" data-rep-list>
+<?php foreach ($imp['non_compreso'] as $i => $v) riga_voce('non_compreso', $i, $v); ?>
+              </ul>
+              <template data-rep-tpl><?php riga_voce('non_compreso', '__i__', ''); ?></template>
+              <button type="button" class="rep-add" data-rep-add><svg aria-hidden="true"><use href="#a-plus"/></svg>Aggiungi voce</button>
+            </div>
+          </div>
+          <button class="btn btn--fuchsia adm-save" type="submit">Salva pacchetto</button>
+        </form>
       </section>
       <section class="adm-panel" id="servizi" data-title="Servizi extra" aria-labelledby="t-servizi">
         <h2 id="t-servizi" class="adm-panel-title"><svg aria-hidden="true"><use href="#m-star"/></svg>Servizi extra</h2>
-        <div class="b-card adm-card">
-      <form method="post">
-        <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="servizi">
-        <ul class="admin-servizi">
-<?php foreach (array_merge($imp['servizi'], [null, null]) as $i => $s): ?>
-          <li>
-            <svg aria-hidden="true"><use href="#s-<?= e($s['icona'] ?? 'magia') ?>"/></svg>
-            <input type="text" name="nome[<?= $i ?>]" value="<?= e($s['nome'] ?? '') ?>" maxlength="60" aria-label="Nome servizio <?= $i + 1 ?>">
-            <select name="icona[<?= $i ?>]" aria-label="Icona servizio <?= $i + 1 ?>">
-<?php foreach (ICONE_SERVIZI as $k => $nome): ?>
-              <option value="<?= $k ?>"<?= ($s['icona'] ?? 'magia') === $k ? ' selected' : '' ?>><?= e($nome) ?></option>
-<?php endforeach; ?>
-            </select>
-<?php if ($s): ?>
-            <label class="admin-togli"><input type="checkbox" name="togli[<?= $i ?>]" value="1" aria-label="Togli <?= e($s['nome']) ?>"><span aria-hidden="true">Togli</span></label>
-<?php endif; ?>
-          </li>
-<?php endforeach; ?>
-        </ul>
-        <button class="btn btn--fuchsia" type="submit">Salva servizi</button>
-      </form>
-        </div>
+        <form method="post">
+          <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="servizi">
+          <div class="b-card adm-card">
+            <div class="rep" data-rep>
+              <ul class="rep-list" data-rep-list>
+<?php foreach ($imp['servizi'] as $i => $sv) riga_servizio($i, $sv); ?>
+              </ul>
+              <template data-rep-tpl><?php riga_servizio('__i__', null); ?></template>
+              <button type="button" class="rep-add" data-rep-add><svg aria-hidden="true"><use href="#a-plus"/></svg>Aggiungi servizio</button>
+            </div>
+          </div>
+          <button class="btn btn--fuchsia adm-save" type="submit">Salva servizi</button>
+        </form>
       </section>
       <section class="adm-panel" id="password" data-title="Cambia password" aria-labelledby="t-password">
         <h2 id="t-password" class="adm-panel-title"><svg aria-hidden="true"><use href="#a-lock"/></svg>Cambia password</h2>
@@ -372,7 +401,7 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
 <script src="<?= asset('js/booking.js') ?>" defer></script>
 <script src="<?= asset('js/admin.js') ?>" defer></script>
 <?php if (statica()): ?>
-<script>document.addEventListener('submit',function(e){e.preventDefault()});</script>
+<script>document.addEventListener('submit',function(e){if(e.target.method==='post')e.preventDefault()});</script>
 <?php endif; ?>
 <?php endif; ?>
 </body>

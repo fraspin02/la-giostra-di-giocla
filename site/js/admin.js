@@ -43,3 +43,26 @@
   window.addEventListener('hashchange',function(){var f=document.querySelector('.admin-flash');if(f)f.remove();close(false);show(location.hash.slice(1),true)});
   show(location.hash.slice(1),false);
 })();
+
+/* Righe aggiungibili (+) e rimovibili (cestino): pacchetti, voci, servizi */
+(function(){
+  var n=0;
+  [].forEach.call(document.querySelectorAll('[data-rep]'),function(rep){
+    var list=rep.querySelector('[data-rep-list]'),tpl=rep.querySelector('[data-rep-tpl]'),add=rep.querySelector('[data-rep-add]');
+    add.addEventListener('click',function(){
+      var html=tpl.innerHTML.replace(/__i__/g,'n'+(n++));
+      list.insertAdjacentHTML('beforeend',html.trim());
+      var f=list.lastElementChild.querySelector('input,select');if(f)f.focus();
+    });
+    list.addEventListener('click',function(e){
+      var b=e.target.closest('[data-rep-del]');if(!b)return;
+      var row=b.closest('li'),next=row.nextElementSibling||row.previousElementSibling;
+      row.remove();
+      var f=next&&next.querySelector('input,select');(f||add).focus();
+    });
+  });
+  document.addEventListener('change',function(e){
+    var s=e.target.closest('[data-icon-select]');if(!s)return;
+    var u=s.closest('li').querySelector('.rep-icon use');if(u)u.setAttribute('href','#s-'+s.value);
+  });
+})();

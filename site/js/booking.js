@@ -133,12 +133,34 @@
     slotsEl.addEventListener('click',function(e){
       var b=e.target.closest('[data-toggle]');if(!b)return;
       var id=b.getAttribute('data-toggle'),occ=(data.occupati[selected]||[]).indexOf(id)<0;
+      var nome=b.querySelector('span').textContent, giorno=fmtLong.format(fromIso(selected));
+      conferma(occ?'Segnare come occupata?':'Rendere di nuovo libera?', nome+' · '+giorno, occ?'Segna occupata':'Rendi libera', function(si){
+        if(!si){b.focus();return}
+        salva(b,id,occ);
+      });
+    });
+    // Popup di conferma prima di cambiare una fascia
+    var dlg=document.createElement('dialog');dlg.className='adm-dialog';
+    dlg.setAttribute('aria-labelledby','adm-dlg-t');dlg.setAttribute('aria-describedby','adm-dlg-d');
+    dlg.innerHTML='<h3 class="adm-dialog-title" id="adm-dlg-t"></h3><p class="adm-dialog-text" id="adm-dlg-d"></p><div class="adm-dialog-actions"><button type="button" class="btn btn--ghost" value="no">Annulla</button><button type="button" class="btn btn--fuchsia" value="si"></button></div>';
+    dlg.addEventListener('click',function(e){var x=e.target.closest('button[value]');if(x)dlg.close(x.value)});
+    document.body.appendChild(dlg);
+    var cb=null;
+    dlg.addEventListener('close',function(){var f=cb;cb=null;if(f)f(dlg.returnValue==='si')});
+    dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close('no')});
+    function conferma(titolo,testo,ok,fn){
+      dlg.querySelector('.adm-dialog-title').textContent=titolo;
+      dlg.querySelector('.adm-dialog-text').textContent=testo;
+      dlg.querySelector('[value=si]').textContent=ok;
+      dlg.returnValue='';cb=fn;dlg.showModal();dlg.querySelector('[value=si]').focus();
+    }
+    function salva(b,id,occ){
       b.disabled=true;
       Store.toggle(selected,id,occ).then(function(j){data=j}).catch(function(err){alert(err.message||'Errore di salvataggio')}).then(function(){
         renderCal();renderSlots();
         var again=slotsEl.querySelector('[data-toggle="'+id+'"]');if(again)again.focus();
       });
-    });
+    }
   }
 
   /* ---- Modulo cliente ---- */
