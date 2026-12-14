@@ -122,6 +122,7 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
 <a class="skip-link" href="#contenuto">Vai al contenuto</a>
 
 <?php include __DIR__ . '/inc/sprite.php'; ?>
+<?= simboli_icone(array_column($imp['servizi'], 'icona')) ?>
 
 <header class="site-header">
   <div class="container header-inner">

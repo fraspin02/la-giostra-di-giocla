@@ -101,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $nome = testo((string)$nome, 60);
                 if ($nome === '') continue;
                 $ic = (string)($_POST['icona'][$i] ?? '');
-                $out[] = ['nome' => $nome, 'icona' => isset(ICONE_SERVIZI[$ic]) ? $ic : 'magia'];
+                $out[] = ['nome' => $nome, 'icona' => isset(icone_servizi()[$ic]) ? $ic : 'magia'];
             }
             salva_impostazione('servizi', $out);
             flash('Servizi salvati.');
@@ -137,15 +137,11 @@ function riga_voce(string $nome, $i, string $v): void { ?>
                   <?= bottone_togli($v !== '' ? $v : 'la voce') ?>
                 </li>
 <?php }
-function riga_servizio($i, ?array $s): void { $ic = $s['icona'] ?? 'magia'; ?>
+function riga_servizio($i, ?array $s): void { $ic = $s['icona'] ?? 'magia'; $nomi = icone_servizi(); ?>
                 <li class="rep-row rep-row--servizio">
-                  <svg class="rep-icon" aria-hidden="true"><use href="#s-<?= e($ic) ?>"/></svg>
+                  <button type="button" class="rep-iconbtn" data-icon-pick aria-label="Cambia icona: <?= e($nomi[$ic][0] ?? '') ?>"><svg aria-hidden="true"><use href="#s-<?= e($ic) ?>"/></svg></button>
+                  <input type="hidden" name="icona[<?= $i ?>]" value="<?= e($ic) ?>" data-icon-value>
                   <input type="text" name="nome[<?= $i ?>]" required maxlength="60" value="<?= e($s['nome'] ?? '') ?>" aria-label="Nome del servizio">
-                  <select name="icona[<?= $i ?>]" aria-label="Icona" data-icon-select>
-<?php foreach (ICONE_SERVIZI as $k => $n): ?>
-                    <option value="<?= $k ?>"<?= $ic === $k ? ' selected' : '' ?>><?= e($n) ?></option>
-<?php endforeach; ?>
-                  </select>
                   <?= bottone_togli($s ? $s['nome'] : 'il servizio') ?>
                 </li>
 <?php }
@@ -171,6 +167,7 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
 </head>
 <body class="admin <?= $stato === 'dashboard' ? 'adm-body' : 'adm-login-body' ?>">
 <?php include __DIR__ . '/inc/sprite.php'; ?>
+<?= $stato === 'dashboard' ? simboli_icone() : '' ?>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <symbol id="a-euro" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M17.5 6.2A7 7 0 1 0 17.5 17.8M4 10h9.5M4 14h9.5"/></symbol>
@@ -362,6 +359,15 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
               <button type="button" class="rep-add" data-rep-add><svg aria-hidden="true"><use href="#a-plus"/></svg>Aggiungi servizio</button>
             </div>
           </div>
+          <dialog class="adm-dialog icon-picker" data-icon-dialog aria-labelledby="ip-t">
+            <h3 class="adm-dialog-title" id="ip-t">Scegli l'icona</h3>
+            <ul class="icon-grid">
+<?php foreach (icone_servizi() as $k => [$nome]): ?>
+              <li><button type="button" data-icon="<?= $k ?>"><svg aria-hidden="true"><use href="#s-<?= $k ?>"/></svg><span><?= e($nome) ?></span></button></li>
+<?php endforeach; ?>
+            </ul>
+            <div class="adm-dialog-actions"><button type="button" class="btn btn--ghost" data-icon-cancel>Annulla</button></div>
+          </dialog>
           <button class="btn btn--fuchsia adm-save" type="submit">Salva servizi</button>
         </form>
       </section>

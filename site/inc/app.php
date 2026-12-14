@@ -61,11 +61,19 @@ function default_impostazioni(): array {
     ];
 }
 
-const ICONE_SERVIZI = [
-    'zucchero' => 'Zucchero filato', 'popcorn' => 'Pop corn', 'balloon' => 'Palloncini',
-    'trucco' => 'Trucco', 'trasformista' => 'Cappello', 'tesoro' => 'Forziere',
-    'mascotte' => 'Mascotte', 'magia' => 'Bacchetta magica',
-];
+function icone_servizi(): array {
+    static $icone = null;
+    return $icone ??= require __DIR__ . '/icone.php';
+}
+/* Simboli SVG delle icone dei servizi: tutte (dashboard) o solo quelle indicate (home) */
+function simboli_icone(?array $chiavi = null): string {
+    $icone = icone_servizi();
+    $out = '';
+    foreach ($chiavi === null ? array_keys($icone) : array_unique($chiavi) as $k) {
+        if (isset($icone[$k])) $out .= '<symbol id="s-' . $k . '" viewBox="0 0 64 64">' . $icone[$k][1] . '</symbol>';
+    }
+    return '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>' . $out . '</defs></svg>';
+}
 
 function impostazioni(): array {
     $out = default_impostazioni();

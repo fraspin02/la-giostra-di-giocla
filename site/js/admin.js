@@ -61,8 +61,25 @@
       var f=next&&next.querySelector('input,select');(f||add).focus();
     });
   });
-  document.addEventListener('change',function(e){
-    var s=e.target.closest('[data-icon-select]');if(!s)return;
-    var u=s.closest('li').querySelector('.rep-icon use');if(u)u.setAttribute('href','#s-'+s.value);
-  });
+  // Scelta dell'icona del servizio da una griglia
+  var dlg=document.querySelector('[data-icon-dialog]'),target=null;
+  if(dlg){
+    document.addEventListener('click',function(e){
+      var b=e.target.closest('[data-icon-pick]');if(!b)return;
+      target=b;var cur=b.closest('li').querySelector('[data-icon-value]').value;
+      [].forEach.call(dlg.querySelectorAll('[data-icon]'),function(x){x.setAttribute('aria-pressed',x.getAttribute('data-icon')===cur)});
+      dlg.showModal();(dlg.querySelector('[aria-pressed=true]')||dlg.querySelector('[data-icon]')).focus();
+    });
+    dlg.addEventListener('click',function(e){
+      var x=e.target.closest('[data-icon]');
+      if(x&&target){
+        var k=x.getAttribute('data-icon'),row=target.closest('li');
+        row.querySelector('[data-icon-value]').value=k;
+        target.querySelector('use').setAttribute('href','#s-'+k);
+        target.setAttribute('aria-label','Cambia icona: '+x.textContent.trim());
+        dlg.close();
+      }else if(e.target===dlg||e.target.closest('[data-icon-cancel]'))dlg.close();
+    });
+    dlg.addEventListener('close',function(){if(target)target.focus();target=null});
+  }
 })();

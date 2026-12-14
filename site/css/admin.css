@@ -60,10 +60,20 @@
 .rep-row,.rep-head{display:grid;gap:.5rem;align-items:center}
 .rep-row--prezzi,.rep-head{grid-template-columns:5.5rem 1fr 1fr 46px}
 .rep-row--voce{grid-template-columns:1fr 46px}
-.rep-row--servizio{grid-template-columns:2.6rem 1fr 11rem 46px}
+.rep-row--servizio{grid-template-columns:3.4rem 1fr 46px}
 .rep-head{margin-bottom:.35rem;font-size:.85rem;font-weight:800;color:var(--plum-muted)}
 .rep-row input,.rep-row select{width:100%;min-width:0;min-height:46px;padding:.55rem .75rem;border-radius:12px;border:2px solid rgba(74,42,68,.2);background:var(--white);font:500 1.02rem var(--font-body);color:var(--plum-ink)}
-.rep-icon{width:2.6rem;height:2.6rem}
+.rep-iconbtn{display:grid;place-items:center;width:3.4rem;height:3.4rem;padding:.3rem;border:2px solid rgba(74,42,68,.2);border-radius:14px;background:var(--white);cursor:pointer}
+.rep-iconbtn svg{width:100%;height:100%}
+.rep-iconbtn:hover{border-color:var(--fuchsia)}
+.rep-iconbtn:focus-visible{outline:3px solid var(--blue-strong);outline-offset:2px}
+.adm-dialog.icon-picker{width:min(44rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 2rem)}
+.icon-grid{list-style:none;padding:0;margin:0 0 1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(6.2rem,1fr));gap:.5rem;max-height:60dvh;overflow-y:auto}
+.icon-grid button{display:grid;justify-items:center;gap:.3rem;width:100%;padding:.6rem .3rem;border:2px solid transparent;border-radius:14px;background:var(--cream-soft);color:var(--plum-ink);font:700 .78rem/1.2 var(--font-body);cursor:pointer;text-align:center}
+.icon-grid svg{width:3rem;height:3rem}
+.icon-grid button:hover{border-color:rgba(212,31,98,.4)}
+.icon-grid button[aria-pressed=true]{border-color:var(--fuchsia);background:#FDE7EF}
+.icon-grid button:focus-visible{outline:3px solid var(--blue-strong);outline-offset:1px}
 .rep-del{display:inline-grid;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:#FDE2E2;color:var(--red);cursor:pointer}
 .rep-del svg{width:22px;height:22px}
 .rep-del:hover{background:#FBCACA}
@@ -87,9 +97,9 @@
 /* Telefono */
 @media (max-width:560px){
   .rep-row--prezzi,.rep-head{grid-template-columns:4.2rem 1fr 1fr 44px;gap:.35rem}
-  .rep-row--servizio{grid-template-columns:2.2rem 1fr 44px;row-gap:.4rem;padding-bottom:.6rem;border-bottom:1px solid rgba(74,42,68,.1)}
-  .rep-row--servizio select{grid-column:2;grid-row:2}
-  .rep-row--servizio .rep-del{grid-column:3;grid-row:1}
+  .rep-row--servizio{grid-template-columns:3rem 1fr 44px}
+  .rep-iconbtn{width:3rem;height:3rem}
+  .icon-grid{grid-template-columns:repeat(3,1fr)}
   .rep-row input{padding:.5rem .55rem}
   .rep-del{width:44px;height:44px}
   .admin-inline{grid-template-columns:1fr}
