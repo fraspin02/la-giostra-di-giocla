@@ -1,0 +1,29 @@
+/* Area gestore */
+
+.admin .header-inner{display:flex;justify-content:space-between;align-items:center}
+.admin-wrap{max-width:46rem}
+.admin-sec{margin-bottom:1.5rem;scroll-margin-top:6rem}
+.admin-sec h2{font-size:clamp(1.5rem,4vw,1.9rem)}
+.admin-login{max-width:26rem;margin:2rem auto}
+.admin-login h1{font-size:clamp(1.6rem,5vw,2.1rem)}
+.admin input[type=password],.admin-table input,.admin-servizi input[type=text],.admin-servizi select{width:100%;min-height:46px;padding:.55rem .8rem;border-radius:12px;border:2px solid rgba(74,42,68,.2);background:var(--white);font:500 1.02rem var(--font-body);color:var(--plum-ink)}
+.admin input:focus-visible,.admin select:focus-visible{outline:3px solid var(--blue-strong);outline-offset:1px;border-color:var(--blue-strong)}
+.admin-nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.25rem}
+.admin-nav a{padding:.4rem .85rem;border-radius:999px;background:var(--white);color:var(--plum-ink);font-weight:800;text-decoration:none;box-shadow:var(--shadow-clay)}
+.admin-flash{margin:0 0 1.25rem;padding:.8rem 1rem;border-radius:14px;background:#DDF5DD;color:#0F5E0F;font-weight:800}
+.admin-flash.is-error{background:#FDE2E2;color:var(--red)}
+.admin-table{width:100%;border-collapse:collapse;margin-bottom:1.25rem}
+.admin-table caption{text-align:left;font-weight:800;margin-bottom:.5rem;color:var(--plum-ink)}
+.admin-table th{text-align:left;font-size:.9rem;padding:.25rem .3rem;color:var(--plum-muted)}
+.admin-table td{padding:.25rem .3rem}
+.admin-table td:first-child{width:6.5rem}
+.admin-table td:last-child,.admin-table th:last-child{text-align:center;width:3.5rem}
+.admin-table input[type=checkbox],.admin-togli input{width:1.3rem;height:1.3rem;min-height:0}
+.admin-fs{border:0;padding:0;margin:0 0 1rem}
+.admin-fs legend{font-weight:800;margin-bottom:.5rem;color:var(--plum-ink)}
+.admin-inline{grid-template-columns:7rem 1fr;align-items:center}
+.admin-servizi{list-style:none;padding:0;margin:0 0 1.25rem;display:grid;gap:.6rem}
+.admin-servizi li{display:grid;grid-template-columns:2.6rem 1fr 10rem auto;gap:.5rem;align-items:center}
+.admin-servizi svg{width:2.6rem;height:2.6rem}
+.admin-togli{display:flex;align-items:center;gap:.3rem;font-weight:700;font-size:.9rem;white-space:nowrap}
+@media (max-width:560px){.admin-servizi li{grid-template-columns:2.2rem 1fr;}.admin-servizi select{grid-column:2}.admin-togli{grid-column:2}}

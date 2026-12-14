@@ -1,15 +1,3 @@
-<!doctype html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gestione calendario (demo) | La giostra di Giocla</title>
-<meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="favicon.ico" sizes="32x32">
-<link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
 <!-- SVG sprite: icons -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -46,36 +34,3 @@
     <symbol id="s-magia" viewBox="0 0 64 64"><circle cx="46" cy="18" r="10" fill="#96FAF8" opacity=".7" stroke="#0EA8E3" stroke-width="2"/><circle cx="52" cy="38" r="6" fill="#96FAF8" opacity=".7" stroke="#0EA8E3" stroke-width="2"/><circle cx="36" cy="8" r="4" fill="#96FAF8" opacity=".7" stroke="#0EA8E3" stroke-width="1.6"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M41 14c1-2 3-3 5-3"/><path stroke="#2E1A2B" stroke-width="6" stroke-linecap="round" d="M10 56 32 30"/><path stroke="#fff" stroke-width="6" stroke-linecap="butt" d="M28.8 33.8 32 30"/><path fill="#F9CF1A" stroke="#4A2A44" stroke-width="1.6" stroke-linejoin="round" d="m24 20 2.6 5.4 6 .8-4.4 4.2 1 6-5.2-2.8-5.4 2.8 1-6-4.3-4.2 6-.8Z"/></symbol>
   </defs>
 </svg>
-
-<header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="./"><img src="img/logo-giocla-320.webp" width="1451" height="1493" alt="La giostra di Giocla, vai al sito"></a>
-  </div>
-</header>
-<main class="section section--cream">
-  <div class="container" style="max-width:40rem">
-    <div class="section-head">
-      <span class="kicker">Area gestore · demo</span>
-      <h1 style="font-size:clamp(1.9rem,5vw,2.6rem)">Calendario feste</h1>
-    </div>
-    <p class="admin-note">Modalità demo: le modifiche restano solo in questo browser.</p>
-    <div class="b-card" data-booking data-mode="admin">
-      <div class="cal" data-cal></div>
-      <ul class="cal-legend" aria-label="Legenda">
-        <li><i class="lg-free"></i>Libero</li>
-        <li><i class="lg-part"></i>Alcune fasce occupate</li>
-        <li><i class="lg-full"></i>Occupato</li>
-        <li><i class="lg-sel"></i>Selezionato</li>
-      </ul>
-      <div class="slots" data-slots aria-live="polite"></div>
-      <div class="admin-bar">
-        <a class="btn btn--ghost" href="./#prenota">Vedi il calendario sul sito</a>
-        <button class="btn btn--ghost" type="button" data-export>Esporta slots.json</button>
-        <button class="btn btn--ghost" type="button" data-reset>Ripristina dati</button>
-      </div>
-    </div>
-  </div>
-</main>
-<script src="js/booking.js" defer></script>
-</body>
-</html>

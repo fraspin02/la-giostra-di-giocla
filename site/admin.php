@@ -1,0 +1,326 @@
+<?php
+/* Area gestore: calendario, prezzi, fasce orarie, pacchetto, servizi, password, backup. */
+declare(strict_types=1);
+require __DIR__ . '/inc/app.php';
+
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
+header('X-Robots-Tag: noindex, nofollow');
+header('Cache-Control: no-store');
+avvia_sessione();
+
+function flash(string $msg, bool $ok = true): void { $_SESSION['flash'] = [$msg, $ok]; }
+function torna(string $ancora = ''): never { header('Location: admin.php' . ($ancora ? '#' . $ancora : ''), true, 303); exit; }
+function numero($v): ?float {
+    $v = str_replace([' ', '€'], '', (string)$v);
+    if (str_contains($v, ',')) $v = str_replace(['.', ','], ['', '.'], $v);
+    return is_numeric($v) && (float)$v >= 0 ? round((float)$v, 2) : null;
+}
+function righe(string $testo): array {
+    return array_values(array_filter(array_map('trim', preg_split('/\R/', $testo)), fn($r) => $r !== ''));
+}
+function testo(string $v, int $max = 120): string {
+    $v = trim(preg_replace('/\s+/u', ' ', $v));
+    return function_exists('mb_substr') ? mb_substr($v, 0, $max) : substr($v, 0, $max);
+}
+
+/* ---- Azioni ---- */
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $a = $_POST['azione'] ?? '';
+    if (!csrf_ok($_POST['csrf'] ?? null)) { flash('Sessione scaduta: riprova.', false); torna(); }
+
+    if ($a === 'setup' && !password_impostata()) {
+        $pw = (string)($_POST['password'] ?? '');
+        if (strlen($pw) < 8) { flash('La password deve avere almeno 8 caratteri.', false); torna(); }
+        if ($pw !== ($_POST['conferma'] ?? '')) { flash('Le due password non coincidono.', false); torna(); }
+        imposta_password($pw);
+        login($pw);
+        flash('Password creata.');
+        torna();
+    }
+    if ($a === 'login') {
+        if (troppi_tentativi()) { flash('Troppi tentativi. Riprova tra 15 minuti.', false); torna(); }
+        if (!login((string)($_POST['password'] ?? ''))) { flash('Password errata.', false); torna(); }
+        torna();
+    }
+    if (!loggato()) torna();
+
+    switch ($a) {
+        case 'logout':
+            logout();
+            header('Location: admin.php', true, 303);
+            exit;
+
+        case 'prezzi':
+            $righe = [];
+            foreach ((array)($_POST['bambini'] ?? []) as $i => $b) {
+                if (trim((string)$b) === '' || !empty($_POST['togli'][$i])) continue;
+                $n = filter_var($b, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 500]]);
+                $f = numero($_POST['feriale'][$i] ?? '');
+                $w = numero($_POST['weekend'][$i] ?? '');
+                if ($n === false || $f === null || $w === null) { flash('Controlla la riga con ' . e($b) . ' bambini: servono numeri validi.', false); torna('prezzi'); }
+                if (isset($righe[$n])) { flash('Ci sono due pacchetti da ' . $n . ' bambini.', false); torna('prezzi'); }
+                $righe[$n] = ['bambini' => $n, 'feriale' => $f, 'weekend' => $w];
+            }
+            if (!$righe) { flash('Serve almeno un pacchetto.', false); torna('prezzi'); }
+            ksort($righe);
+            $extra = numero($_POST['extra_bambino'] ?? '');
+            $gioco = numero($_POST['gioco_libero'] ?? '');
+            if ($extra === null || $gioco === null) { flash('Controlla i prezzi di bambino extra e gioco libero.', false); torna('prezzi'); }
+            salva_impostazione('pacchetti', array_values($righe));
+            salva_impostazione('extra_bambino', $extra);
+            salva_impostazione('gioco_libero', $gioco);
+            flash('Prezzi salvati.');
+            torna('prezzi');
+
+        case 'fasce':
+            $fasce = impostazioni()['fasce'];
+            foreach ($fasce as $gruppo => &$lista) {
+                foreach ($lista as &$f) {
+                    $v = testo((string)($_POST['orario'][$gruppo][$f['id']] ?? $f['orario']), 40);
+                    if ($v === '') { flash('Inserisci l\'orario di ogni fascia.', false); torna('fasce'); }
+                    $f['orario'] = $v;
+                }
+            }
+            unset($lista, $f);
+            salva_impostazione('fasce', $fasce);
+            flash('Fasce orarie salvate.');
+            torna('fasce');
+
+        case 'pacchetto':
+            $c = array_map(fn($r) => testo($r), righe((string)($_POST['compreso'] ?? '')));
+            $nc = array_map(fn($r) => testo($r), righe((string)($_POST['non_compreso'] ?? '')));
+            if (!$c) { flash('Inserisci almeno una voce in "Il pacchetto comprende".', false); torna('pacchetto'); }
+            salva_impostazione('compreso', $c);
+            salva_impostazione('non_compreso', $nc);
+            flash('Pacchetto salvato.');
+            torna('pacchetto');
+
+        case 'servizi':
+            $out = [];
+            foreach ((array)($_POST['nome'] ?? []) as $i => $nome) {
+                $nome = testo((string)$nome, 60);
+                if ($nome === '' || !empty($_POST['togli'][$i])) continue;
+                $ic = (string)($_POST['icona'][$i] ?? '');
+                $out[] = ['nome' => $nome, 'icona' => isset(ICONE_SERVIZI[$ic]) ? $ic : 'magia'];
+            }
+            salva_impostazione('servizi', $out);
+            flash('Servizi salvati.');
+            torna('servizi');
+
+        case 'password':
+            $nuova = (string)($_POST['nuova'] ?? '');
+            if (!verifica_password((string)($_POST['attuale'] ?? ''))) { flash('La password attuale non è corretta.', false); torna('password'); }
+            if (strlen($nuova) < 8) { flash('La nuova password deve avere almeno 8 caratteri.', false); torna('password'); }
+            if ($nuova !== ($_POST['conferma'] ?? '')) { flash('Le due password non coincidono.', false); torna('password'); }
+            imposta_password($nuova);
+            session_regenerate_id(true);
+            flash('Password cambiata.');
+            torna('password');
+    }
+    torna();
+}
+
+$flash = $_SESSION['flash'] ?? null;
+unset($_SESSION['flash']);
+$stato = !password_impostata() ? 'setup' : (loggato() ? 'dashboard' : 'login');
+$imp = $stato === 'dashboard' ? impostazioni() : null;
+$fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2, ',', '');
+?>
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Area gestore | La giostra di Giocla</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="csrf" content="<?= e(csrf()) ?>">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="<?= asset('css/style.css') ?>">
+<link rel="stylesheet" href="<?= asset('css/admin.css') ?>">
+</head>
+<body class="admin">
+<?php include __DIR__ . '/inc/sprite.php'; ?>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="./"><img src="img/logo-giocla-320.webp" width="1451" height="1493" alt="La giostra di Giocla, vai al sito"></a>
+<?php if ($stato === 'dashboard'): ?>
+    <form method="post" class="admin-logout">
+      <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="logout">
+      <button class="btn btn--ghost" type="submit">Esci</button>
+    </form>
+<?php endif; ?>
+  </div>
+</header>
+
+<main class="section section--cream">
+  <div class="container admin-wrap">
+<?php if ($flash): ?>
+    <p class="admin-flash<?= $flash[1] ? '' : ' is-error' ?>" role="<?= $flash[1] ? 'status' : 'alert' ?>"><?= e($flash[0]) ?></p>
+<?php endif; ?>
+
+<?php if ($stato !== 'dashboard'): ?>
+    <div class="b-card admin-login">
+      <h1><?= $stato === 'setup' ? 'Crea la password del gestore' : 'Area gestore' ?></h1>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?= e(csrf()) ?>">
+        <input type="hidden" name="azione" value="<?= $stato ?>">
+        <div class="field">
+          <label for="pw">Password</label>
+          <input type="password" id="pw" name="password" required <?= $stato === 'setup' ? 'minlength="8" autocomplete="new-password"' : 'autocomplete="current-password"' ?> autofocus>
+        </div>
+<?php if ($stato === 'setup'): ?>
+        <div class="field">
+          <label for="pw2">Ripeti la password</label>
+          <input type="password" id="pw2" name="conferma" required minlength="8" autocomplete="new-password">
+        </div>
+<?php endif; ?>
+        <button class="btn btn--fuchsia" type="submit"><?= $stato === 'setup' ? 'Crea password' : 'Entra' ?></button>
+      </form>
+    </div>
+<?php else: ?>
+    <nav class="admin-nav" aria-label="Sezioni">
+      <a href="#calendario">Calendario</a><a href="#prezzi">Prezzi</a><a href="#fasce">Fasce orarie</a><a href="#pacchetto">Pacchetto</a><a href="#servizi">Servizi extra</a><a href="#password">Password</a><a href="#backup">Backup</a>
+    </nav>
+
+    <section class="b-card admin-sec" id="calendario" aria-labelledby="t-cal">
+      <h2 id="t-cal">Calendario feste</h2>
+      <div data-booking data-mode="admin">
+        <div class="cal" data-cal></div>
+        <ul class="cal-legend" aria-label="Legenda">
+          <li><i class="lg-free"></i>Libero</li>
+          <li><i class="lg-part"></i>Alcune fasce occupate</li>
+          <li><i class="lg-full"></i>Occupato</li>
+          <li><i class="lg-sel"></i>Selezionato</li>
+        </ul>
+        <div class="slots" data-slots aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="b-card admin-sec" id="prezzi" aria-labelledby="t-prezzi">
+      <h2 id="t-prezzi">Prezzi</h2>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="prezzi">
+        <table class="admin-table">
+          <caption>Pacchetti festa</caption>
+          <thead><tr><th scope="col">Bambini</th><th scope="col">Lun–Ven (€)</th><th scope="col">Sab–Dom (€)</th><th scope="col">Togli</th></tr></thead>
+          <tbody>
+<?php foreach (array_merge($imp['pacchetti'], [null, null]) as $i => $p): ?>
+            <tr>
+              <td><input type="number" name="bambini[<?= $i ?>]" min="1" max="500" inputmode="numeric" value="<?= $p ? (int)$p['bambini'] : '' ?>" aria-label="Numero bambini, riga <?= $i + 1 ?>"></td>
+              <td><input type="text" name="feriale[<?= $i ?>]" inputmode="decimal" value="<?= $p ? e($fmt($p['feriale'])) : '' ?>" aria-label="Prezzo lunedì-venerdì, riga <?= $i + 1 ?>"></td>
+              <td><input type="text" name="weekend[<?= $i ?>]" inputmode="decimal" value="<?= $p ? e($fmt($p['weekend'])) : '' ?>" aria-label="Prezzo sabato-domenica, riga <?= $i + 1 ?>"></td>
+              <td><?php if ($p): ?><input type="checkbox" name="togli[<?= $i ?>]" value="1" aria-label="Togli il pacchetto da <?= (int)$p['bambini'] ?> bambini"><?php endif; ?></td>
+            </tr>
+<?php endforeach; ?>
+          </tbody>
+        </table>
+        <div class="field-row">
+          <div class="field">
+            <label for="p-extra">Bambino extra (€)</label>
+            <input type="text" id="p-extra" name="extra_bambino" inputmode="decimal" required value="<?= e($fmt($imp['extra_bambino'])) ?>">
+          </div>
+          <div class="field">
+            <label for="p-gioco">Gioco libero, 1 ora (€)</label>
+            <input type="text" id="p-gioco" name="gioco_libero" inputmode="decimal" required value="<?= e($fmt($imp['gioco_libero'])) ?>">
+          </div>
+        </div>
+        <button class="btn btn--fuchsia" type="submit">Salva prezzi</button>
+      </form>
+    </section>
+
+    <section class="b-card admin-sec" id="fasce" aria-labelledby="t-fasce">
+      <h2 id="t-fasce">Fasce orarie</h2>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="fasce">
+<?php foreach (['feriali' => 'Lunedì–Venerdì', 'weekend' => 'Sabato–Domenica'] as $g => $titolo): ?>
+        <fieldset class="admin-fs">
+          <legend><?= $titolo ?></legend>
+<?php foreach ($imp['fasce'][$g] as $f): ?>
+          <div class="field admin-inline">
+            <label for="o-<?= $g ?>-<?= e($f['id']) ?>"><?= e($f['nome']) ?></label>
+            <input type="text" id="o-<?= $g ?>-<?= e($f['id']) ?>" name="orario[<?= $g ?>][<?= e($f['id']) ?>]" value="<?= e($f['orario']) ?>" required maxlength="40">
+          </div>
+<?php endforeach; ?>
+        </fieldset>
+<?php endforeach; ?>
+        <button class="btn btn--fuchsia" type="submit">Salva fasce</button>
+      </form>
+    </section>
+
+    <section class="b-card admin-sec" id="pacchetto" aria-labelledby="t-pacc">
+      <h2 id="t-pacc">Pacchetto festa</h2>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="pacchetto">
+        <div class="field">
+          <label for="t-comp">Il pacchetto comprende (una voce per riga)</label>
+          <textarea id="t-comp" name="compreso" rows="7"><?= e(implode("\n", $imp['compreso'])) ?></textarea>
+        </div>
+        <div class="field">
+          <label for="t-noncomp">Non compreso (una voce per riga)</label>
+          <textarea id="t-noncomp" name="non_compreso" rows="4"><?= e(implode("\n", $imp['non_compreso'])) ?></textarea>
+        </div>
+        <button class="btn btn--fuchsia" type="submit">Salva pacchetto</button>
+      </form>
+    </section>
+
+    <section class="b-card admin-sec" id="servizi" aria-labelledby="t-serv">
+      <h2 id="t-serv">Servizi extra</h2>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="servizi">
+        <ul class="admin-servizi">
+<?php foreach (array_merge($imp['servizi'], [null, null]) as $i => $s): ?>
+          <li>
+            <svg aria-hidden="true"><use href="#s-<?= e($s['icona'] ?? 'magia') ?>"/></svg>
+            <input type="text" name="nome[<?= $i ?>]" value="<?= e($s['nome'] ?? '') ?>" maxlength="60" aria-label="Nome servizio <?= $i + 1 ?>">
+            <select name="icona[<?= $i ?>]" aria-label="Icona servizio <?= $i + 1 ?>">
+<?php foreach (ICONE_SERVIZI as $k => $nome): ?>
+              <option value="<?= $k ?>"<?= ($s['icona'] ?? 'magia') === $k ? ' selected' : '' ?>><?= e($nome) ?></option>
+<?php endforeach; ?>
+            </select>
+<?php if ($s): ?>
+            <label class="admin-togli"><input type="checkbox" name="togli[<?= $i ?>]" value="1"> Togli</label>
+<?php endif; ?>
+          </li>
+<?php endforeach; ?>
+        </ul>
+        <button class="btn btn--fuchsia" type="submit">Salva servizi</button>
+      </form>
+    </section>
+
+    <section class="b-card admin-sec" id="password" aria-labelledby="t-pw">
+      <h2 id="t-pw">Cambia password</h2>
+      <form method="post">
+        <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="password">
+        <div class="field">
+          <label for="pw-a">Password attuale</label>
+          <input type="password" id="pw-a" name="attuale" required autocomplete="current-password">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="pw-n">Nuova password</label>
+            <input type="password" id="pw-n" name="nuova" required minlength="8" autocomplete="new-password">
+          </div>
+          <div class="field">
+            <label for="pw-c">Ripeti la nuova password</label>
+            <input type="password" id="pw-c" name="conferma" required minlength="8" autocomplete="new-password">
+          </div>
+        </div>
+        <button class="btn btn--fuchsia" type="submit">Cambia password</button>
+      </form>
+    </section>
+
+    <section class="b-card admin-sec" id="backup" aria-labelledby="t-bk">
+      <h2 id="t-bk">Backup</h2>
+      <a class="btn btn--ghost" href="api.php?a=backup">Scarica il backup dei dati</a>
+    </section>
+<?php endif; ?>
+  </div>
+</main>
+<?php if ($stato === 'dashboard'): ?>
+<script src="<?= asset('js/booking.js') ?>" defer></script>
+<?php endif; ?>
+</body>
+</html>

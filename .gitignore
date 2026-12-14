@@ -6,3 +6,5 @@ assets/logo/logo-bianco.png
 PROMPT-sito.md
 node_modules/
 mockups/
+site/private/*
+!site/private/.htaccess

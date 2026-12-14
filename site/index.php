@@ -1,10 +1,31 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/inc/app.php';
+$imp = impostazioni();
+$pk = $imp['pacchetti'];
+$da = $pk ? min(array_column($pk, 'feriale')) : 0;
+$fino = $pk ? max(array_merge(array_column($pk, 'feriale'), array_column($pk, 'weekend'))) : 0;
+$bmin = $pk ? $pk[0]['bambini'] : 0;
+$bmax = $pk ? end($pk)['bambini'] : 0;
+$gioco = $imp['gioco_libero'];
+$jnum = fn($n) => (string)(floor((float)$n) == (float)$n ? (int)$n : number_format((float)$n, 2, '.', ''));
+$offerte = [];
+foreach (['feriale' => 'lunedì-venerdì', 'weekend' => 'sabato-domenica'] as $k => $giorni) {
+    $offerte[] = ['@type' => 'OfferCatalog', 'name' => "Pacchetti festa di compleanno ($giorni)", 'itemListElement' => array_map(
+        fn($p) => ['@type' => 'Offer', 'name' => "Festa di compleanno {$p['bambini']} bambini, $giorni", 'price' => $jnum($p[$k]), 'priceCurrency' => 'EUR'], $pk)];
+}
+$offerte[] = ['@type' => 'Offer', 'name' => 'Bambino extra oltre il pacchetto', 'price' => number_format((float)$imp['extra_bambino'], 2, '.', ''), 'priceCurrency' => 'EUR'];
+$offerte[] = ['@type' => 'Offer', 'name' => 'Gioco libero 1 ora', 'description' => '1 ora di gioco libero in struttura, a bambino', 'price' => number_format((float)$gioco, 2, '.', ''), 'priceCurrency' => 'EUR'];
+$jsonld = fn($v) => json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG);
+$pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' => (float)$p['feriale'], 'weekend' => (float)$p['weekend']], $pk);
+?>
 <!doctype html>
 <html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ludoteca e feste di compleanno per bambini a Salerno | La giostra di Giocla</title>
-<meta name="description" content="Feste di compleanno per bambini a Salerno in un castello al coperto: pacchetti da 330 € con buffet, torta e animazione. Gioco libero 5 € l'ora.">
+<meta name="description" content="Feste di compleanno per bambini a Salerno in un castello al coperto: pacchetti da <?= e(eur($da)) ?> con buffet, torta e animazione. Gioco libero <?= e(eur($gioco)) ?> l'ora.">
 <link rel="canonical" href="https://www.lagiostradigiocla.it/">
 <meta name="theme-color" content="#DDF8FF">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -16,7 +37,7 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:site_name" content="La giostra di Giocla">
 <meta property="og:title" content="Feste di compleanno da favola a Salerno | La giostra di Giocla">
-<meta property="og:description" content="Ludoteca al coperto a tema castello: pacchetti festa da 330 € con buffet, torta e animazione. Gioco libero 5 € l'ora.">
+<meta property="og:description" content="Ludoteca al coperto a tema castello: pacchetti festa da <?= e(eur($da)) ?> con buffet, torta e animazione. Gioco libero <?= e(eur($gioco)) ?> l'ora.">
 <meta property="og:url" content="https://www.lagiostradigiocla.it/">
 <meta property="og:image" content="https://www.lagiostradigiocla.it/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -24,7 +45,7 @@
 <meta property="og:image:alt" content="Logo de La giostra di Giocla: castello fucsia con cavaliere e fatina, ludoteca e feste a Salerno">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Feste di compleanno da favola a Salerno | La giostra di Giocla">
-<meta name="twitter:description" content="Pacchetti festa da 330 € con buffet, torta e animazione. Gioco libero 5 € l'ora.">
+<meta name="twitter:description" content="Pacchetti festa da <?= e(eur($da)) ?> con buffet, torta e animazione. Gioco libero <?= e(eur($gioco)) ?> l'ora.">
 <meta name="twitter:image" content="https://www.lagiostradigiocla.it/og-image.jpg">
 
 <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -35,7 +56,7 @@
 <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="img/playground-castello-1200.avif" imagesrcset="img/playground-castello-800.avif 800w, img/playground-castello-1200.avif 1200w" imagesizes="100vw" type="image/avif" fetchpriority="high">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="<?= asset('css/style.css') ?>">
 
 <script type="application/ld+json">
 {
@@ -69,7 +90,7 @@
       "geo": {"@type": "GeoCoordinates", "latitude": 40.6440871, "longitude": 14.8457054},
       "hasMap": "https://www.google.com/maps/search/?api=1&query=Via%20Roberto%20Wenner%2065%2C%2084131%20Salerno",
       "areaServed": {"@type": "City", "name": "Salerno"},
-      "priceRange": "€5 - €540",
+      "priceRange": "€<?= $jnum($gioco) ?> - €<?= $jnum($fino) ?>",
       "currenciesAccepted": "EUR",
       "sameAs": ["https://www.facebook.com/LaGiostraDiGiocla/", "https://www.instagram.com/lagiostradigiocla/"],
       "amenityFeature": [
@@ -80,24 +101,8 @@
         "@type": "OfferCatalog",
         "name": "Feste di compleanno e gioco libero",
         "itemListElement": [
-          {"@type": "OfferCatalog", "name": "Pacchetti festa di compleanno (lunedì-venerdì)", "itemListElement": [
-            {"@type": "Offer", "name": "Festa di compleanno 15 bambini, lunedì-venerdì", "price": "330", "priceCurrency": "EUR"},
-            {"@type": "Offer", "name": "Festa di compleanno 20 bambini, lunedì-venerdì", "price": "360", "priceCurrency": "EUR"},
-            {"@type": "Offer", "name": "Festa di compleanno 25 bambini, lunedì-venerdì", "price": "400", "priceCurrency": "EUR"},
-            {"@type": "Offer", "name": "Festa di compleanno 30 bambini, lunedì-venerdì", "price": "440", "priceCurrency": "EUR"},
-            {"@type": "Offer", "name": "Festa di compleanno 35 bambini, lunedì-venerdì", "price": "480", "priceCurrency": "EUR"},
-            {"@type": "Offer", "name": "Festa di compleanno 40 bambini, lunedì-venerdì", "price": "520", "priceCurrency": "EUR"}
-          ]},
-          {"@type": "OfferCatalog", "name": "Pacchetti festa di compleanno (sabato-domenica)", "itemListElement": [
-            {"@type": "Offer", "name": "Festa di compleanno 15 bambini, sabato-domenica", "price": "340", "priceCurrency": "EUR"},
-            {"@type": "Offer", "name": "Festa di compleanno 20 bambini, sabato-domenica", "price": "380", "priceCurrency": "EUR"},
-            {"@type": "Offer", "name": "Festa di compleanno 25 bambini, sabato-domenica", "price": "420", "priceCurrency": "EUR"},
-            {"@type": "Offer", "name": "Festa di compleanno 30 bambini, sabato-domenica", "price": "460", "priceCurrency": "EUR"},
-            {"@type": "Offer", "name": "Festa di compleanno 35 bambini, sabato-domenica", "price": "500", "priceCurrency": "EUR"},
-            {"@type": "Offer", "name": "Festa di compleanno 40 bambini, sabato-domenica", "price": "540", "priceCurrency": "EUR"}
-          ]},
-          {"@type": "Offer", "name": "Bambino extra oltre il pacchetto", "price": "7.00", "priceCurrency": "EUR"},
-          {"@type": "Offer", "name": "Gioco libero 1 ora", "description": "1 ora di gioco libero in struttura, a bambino", "price": "5.00", "priceCurrency": "EUR"}
+          <?= implode(",
+          ", array_map($jsonld, $offerte)) ?>
         ]
       }
     },
@@ -116,42 +121,7 @@
 <body class="overlay-header header-on-dark">
 <a class="skip-link" href="#contenuto">Vai al contenuto</a>
 
-<!-- SVG sprite: icons -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8Z"/></symbol>
-    <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3 .78.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.25-.12-1.46-.72-1.7-.8-.22-.08-.38-.12-.55.13-.16.24-.63.8-.77.96-.14.16-.28.18-.53.06a6.7 6.7 0 0 1-3.3-2.9c-.25-.43.25-.4.71-1.33.08-.16.04-.3-.02-.42-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47a.9.9 0 0 0-.65.3 2.7 2.7 0 0 0-.85 2.03c0 1.2.87 2.35 1 2.51.12.16 1.7 2.6 4.13 3.65 1.53.66 2.13.72 2.9.6.47-.07 1.46-.6 1.66-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.47-.28Z"/></symbol>
-    <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.87.24-1.46 1.5-1.46h1.55V4.47A21 21 0 0 0 14.3 4.3c-2.2 0-3.7 1.34-3.7 3.8v2.4H8.1v3h2.5V21h2.9Z"/></symbol>
-    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
-    <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></symbol>
-    <symbol id="m-castle" viewBox="0 0 24 24"><path fill="currentColor" d="M3 21V9h2v2h2V9h2v2h1V6l2-3 2 3v5h1V9h2v2h2V9h2v12h-7v-4a2 2 0 0 0-4 0v4H3Z"/></symbol>
-    <symbol id="m-cake" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1.2 1.3 1.6 2.3 1.2 3.2A1.3 1.3 0 0 1 10.8 5c-.3-.9.1-1.8 1.2-3ZM11 7h2v3h4a3 3 0 0 1 3 3v1.2c-1 .9-2 .9-3 0-1 .9-2 .9-3 0-1 .9-2 .9-3 0-1 .9-2 .9-3 0-1 .9-2 .9-3 0V13a3 3 0 0 1 3-3h4V7Zm-7 9.6c1.3.5 2.5.4 3.5-.2 1 .6 2 .6 3 0 1 .6 2 .6 3 0 1 .6 2 .6 3 0 1 .6 2.2.7 3.5.2V21H4v-4.4Z"/></symbol>
-    <symbol id="m-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/><path fill="none" stroke="#fff" stroke-width="1.8" d="M3.5 10c5 2 12 2 17 0M12 3c-3 4-3 14 0 18"/></symbol>
-    <symbol id="m-cal" viewBox="0 0 24 24"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2ZM5 9v10h14V9H5Zm2 2h4v4H7v-4Z"/></symbol>
-    <symbol id="m-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9l-6.1 3.5 1.5-6.8L2.2 9l6.9-.7Z"/></symbol>
-    <symbol id="i-ig" viewBox="0 0 24 24"><path fill="currentColor" d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM21.4 8.2c-.1-1.5-.4-2.8-1.5-3.9s-2.4-1.4-3.9-1.5C14.4 2.7 9.6 2.7 8 2.8c-1.5.1-2.8.4-3.9 1.5S2.7 6.7 2.6 8.2c-.1 1.6-.1 6.4 0 8 .1 1.5.4 2.8 1.5 3.9s2.4 1.4 3.9 1.5c1.6.1 6.4.1 8 0 1.5-.1 2.8-.4 3.9-1.5s1.4-2.4 1.5-3.9c.1-1.6.1-6.4 0-8Zm-2.1 9.7a3 3 0 0 1-1.7 1.7c-1.2.5-4 .4-5.3.4s-4.1.1-5.3-.4a3 3 0 0 1-1.7-1.7c-.5-1.2-.4-4-.4-5.3s-.1-4.1.4-5.3a3 3 0 0 1 1.7-1.7c1.2-.5 4-.4 5.3-.4s4.1-.1 5.3.4a3 3 0 0 1 1.7 1.7c.5 1.2.4 4 .4 5.3s.1 4.1-.4 5.3Z"/></symbol>
-    <symbol id="i-reel" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5Z"/></symbol>
-    <symbol id="i-carousel" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h11a3 3 0 0 1 3 3v11h-2V6a1 1 0 0 0-1-1H7V3Zm-1 4h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-9a3 3 0 0 1 3-3Z"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0F5E0F"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m7 12.5 3.2 3.2L17 9"/></symbol>
-    <symbol id="i-minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#5C4A58"/><path stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M7.5 12h9"/></symbol>
-    <symbol id="i-crown" viewBox="0 0 24 24"><path fill="#F9CF1A" stroke="#4A2A44" stroke-width="1.4" stroke-linejoin="round" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8Z"/></symbol>
-    <symbol id="i-kid" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" fill="#0B7FB5"/><path fill="#D41F62" d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8H4Z"/></symbol>
-    <symbol id="i-sock" viewBox="0 0 24 24"><path fill="currentColor" d="M8 2h7v9l3.6 3.6a3.5 3.5 0 0 1-5 5L7.7 13.7A2.5 2.5 0 0 1 7 12V3a1 1 0 0 1 1-1Zm1 2v2h5V4H9Z"/></symbol>
-    <symbol id="i-lift" viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="10" fill="#0B7FB5"/><circle cx="17" cy="11" r="3" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M17 15v7h6l3 7M17 19h5"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M14 21a6 6 0 1 0 8 7"/></symbol>
-
-    <!-- Illustrated service icons (64x64) -->
-    <symbol id="s-zucchero" viewBox="0 0 64 64"><path fill="#FAE6BE" stroke="#4A2A44" stroke-width="2" stroke-linejoin="round" d="M26 34h12L33 60h-2L26 34Z"/><circle cx="24" cy="24" r="11" fill="#F7A8C8"/><circle cx="40" cy="22" r="12" fill="#F28AB4"/><circle cx="32" cy="14" r="10" fill="#F7A8C8"/><circle cx="32" cy="28" r="10" fill="#D6338A" opacity=".85"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M27 14c2-3 6-3 8 0M20 23c1-3 4-4 6-3"/></symbol>
-    <symbol id="s-popcorn" viewBox="0 0 64 64"><circle cx="22" cy="20" r="8" fill="#FFF1B8"/><circle cx="32" cy="14" r="9" fill="#FFF8EC"/><circle cx="42" cy="20" r="8" fill="#FFF1B8"/><circle cx="28" cy="24" r="7" fill="#FFF8EC"/><circle cx="37" cy="25" r="7" fill="#F9CF1A"/><path fill="#fff" stroke="#4A2A44" stroke-width="2" stroke-linejoin="round" d="M14 26h36l-5 32H19L14 26Z"/><path fill="#D41F62" d="M20.5 26h6l1.5 32h-5.5zM32 26h6l-1.5 32h-5.5z" opacity=".9"/><path fill="none" stroke="#4A2A44" stroke-width="2" stroke-linejoin="round" d="M14 26h36l-5 32H19L14 26Z"/></symbol>
-    <symbol id="s-balloon" viewBox="0 0 64 64"><path fill="none" stroke="#4A2A44" stroke-width="1.6" d="M22 36c2 8-2 14 8 24M42 34c-1 9 3 15-10 26M32 30v30"/><ellipse cx="21" cy="22" rx="11" ry="13" fill="#D41F62"/><ellipse cx="43" cy="20" rx="11" ry="13" fill="#0B7FB5"/><ellipse cx="32" cy="18" rx="10" ry="12" fill="#F9CF1A"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" d="M15 17c1-3 3-5 5-5M27 12c1-2 3-4 5-4M38 14c1-3 3-4 5-4"/></symbol>
-    <symbol id="s-trucco" viewBox="0 0 64 64"><circle cx="30" cy="32" r="20" fill="#FFD9B8" stroke="#4A2A44" stroke-width="2"/><path fill="#0EA8E3" d="M14 26c4-6 8-6 10 0-4 2-7 2-10 0Z"/><path fill="#D41F62" d="M46 26c-4-6-8-6-10 0 4 2 7 2 10 0Z"/><circle cx="23" cy="31" r="2.4" fill="#4A2A44"/><circle cx="37" cy="31" r="2.4" fill="#4A2A44"/><path fill="none" stroke="#4A2A44" stroke-width="2.4" stroke-linecap="round" d="M23 41c4 4 10 4 14 0"/><path fill="#F9CF1A" d="m24 18 2 3.5 4 .5-3 2.6.8 4-3.8-2-3.8 2 .8-4-3-2.6 4-.5z"/><path fill="#8A5A2B" d="M50 6l6 6-14 14-6-6z"/><path fill="#D6338A" d="m36 20 6 6-4 3-5-4z"/></symbol>
-    <symbol id="s-trasformista" viewBox="0 0 64 64"><path fill="#4A2A44" d="M14 30h36v4H14z"/><path fill="#4A2A44" d="M20 30V12c0-2 2-4 4-4h16c2 0 4 2 4 4v18Z"/><path fill="#D41F62" d="M20 24h24v4H20z"/><path fill="#F9CF1A" d="M10 40c6-4 14-4 22 0 8-4 16-4 22 0-1 10-8 16-14 14-4-1-6-4-8-4s-4 3-8 4c-6 2-13-4-14-14Z"/><circle cx="22" cy="44" r="3" fill="#4A2A44"/><circle cx="42" cy="44" r="3" fill="#4A2A44"/></symbol>
-    <symbol id="s-tesoro" viewBox="0 0 64 64"><path fill="#A0612B" stroke="#4A2A44" stroke-width="2" stroke-linejoin="round" d="M8 30h48v24H8z"/><path fill="#C47A36" stroke="#4A2A44" stroke-width="2" stroke-linejoin="round" d="M8 30c0-10 6-16 24-16s24 6 24 16Z"/><path fill="#F9CF1A" stroke="#4A2A44" stroke-width="2" d="M28 28h8v10h-8z"/><path fill="#F9CF1A" d="M8 38h48v4H8zM20 14h4v40h-4zM40 14h4v40h-4z" opacity=".95"/><circle cx="12" cy="12" r="3" fill="#F9CF1A"/><circle cx="54" cy="8" r="2" fill="#F9CF1A"/><circle cx="50" cy="16" r="1.6" fill="#F9CF1A"/></symbol>
-    <symbol id="s-mascotte" viewBox="0 0 64 64"><circle cx="16" cy="16" r="8" fill="#A0612B"/><circle cx="48" cy="16" r="8" fill="#A0612B"/><circle cx="16" cy="16" r="4" fill="#F7A8C8"/><circle cx="48" cy="16" r="4" fill="#F7A8C8"/><circle cx="32" cy="34" r="22" fill="#C47A36" stroke="#4A2A44" stroke-width="2"/><ellipse cx="32" cy="42" rx="11" ry="8" fill="#FAE6BE"/><circle cx="24" cy="30" r="3" fill="#2E1A2B"/><circle cx="40" cy="30" r="3" fill="#2E1A2B"/><ellipse cx="32" cy="38" rx="4" ry="3" fill="#2E1A2B"/><path fill="none" stroke="#2E1A2B" stroke-width="2" stroke-linecap="round" d="M28 45c2 2 6 2 8 0"/></symbol>
-    <symbol id="s-magia" viewBox="0 0 64 64"><circle cx="46" cy="18" r="10" fill="#96FAF8" opacity=".7" stroke="#0EA8E3" stroke-width="2"/><circle cx="52" cy="38" r="6" fill="#96FAF8" opacity=".7" stroke="#0EA8E3" stroke-width="2"/><circle cx="36" cy="8" r="4" fill="#96FAF8" opacity=".7" stroke="#0EA8E3" stroke-width="1.6"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M41 14c1-2 3-3 5-3"/><path stroke="#2E1A2B" stroke-width="6" stroke-linecap="round" d="M10 56 32 30"/><path stroke="#fff" stroke-width="6" stroke-linecap="butt" d="M28.8 33.8 32 30"/><path fill="#F9CF1A" stroke="#4A2A44" stroke-width="1.6" stroke-linejoin="round" d="m24 20 2.6 5.4 6 .8-4.4 4.2 1 6-5.2-2.8-5.4 2.8 1-6-4.3-4.2 6-.8Z"/></symbol>
-  </defs>
-</svg>
+<?php include __DIR__ . '/inc/sprite.php'; ?>
 
 <header class="site-header">
   <div class="container header-inner">
@@ -217,12 +187,12 @@
       <source type="image/webp" srcset="img/playground-castello-800.webp 800w, img/playground-castello-1200.webp 1200w" sizes="100vw">
       <img src="img/playground-castello-1200.jpg" width="1200" height="900" alt="Il playground a tema castello della ludoteca, con mura dipinte, scudi e percorsi avventura" fetchpriority="high" decoding="async">
     </picture>
-    <p class="hero-sticker"><span>Feste da<b>330 €</b></span></p>
+    <p class="hero-sticker"><span>Feste da<b><?= e(eur($da)) ?></b></span></p>
     <div class="container hero-in">
       <p class="hero-eyebrow">Ludoteca al coperto · Salerno</p>
       <h1 id="titolo">Feste di compleanno <span class="h1-line"><em>da favola</em> a Salerno</span></h1>
       <p class="hero-lead">600 mq di torri, scivoli e percorsi avventura. Animazione, torta e buffet bimbi inclusi.</p>
-      <ul class="hero-facts"><li>0–14 anni</li><li>15–40 bambini</li><li>Tutto l'anno</li></ul>
+      <ul class="hero-facts"><li>0–14 anni</li><li><?= $bmin ?>–<?= $bmax ?> bambini</li><li>Tutto l'anno</li></ul>
       <div class="hero-cta">
         <a class="btn" href="#prenota"><svg aria-hidden="true"><use href="#m-cal"/></svg>Prenota</a>
         <a class="btn btn--outline-light" href="tel:+393387770610"><svg aria-hidden="true"><use href="#i-phone"/></svg>Chiama</a>
@@ -297,35 +267,29 @@
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row"><svg aria-hidden="true"><use href="#i-kid"/></svg>15</th><td>330 €</td><td>340 €</td></tr>
-              <tr><th scope="row"><svg aria-hidden="true"><use href="#i-kid"/></svg>20</th><td>360 €</td><td>380 €</td></tr>
-              <tr><th scope="row"><svg aria-hidden="true"><use href="#i-kid"/></svg>25</th><td>400 €</td><td>420 €</td></tr>
-              <tr><th scope="row"><svg aria-hidden="true"><use href="#i-kid"/></svg>30</th><td>440 €</td><td>460 €</td></tr>
-              <tr><th scope="row"><svg aria-hidden="true"><use href="#i-kid"/></svg>35</th><td>480 €</td><td>500 €</td></tr>
-              <tr><th scope="row"><svg aria-hidden="true"><use href="#i-kid"/></svg>40</th><td>520 €</td><td>540 €</td></tr>
+<?php foreach ($pk as $p): ?>
+              <tr><th scope="row"><svg aria-hidden="true"><use href="#i-kid"/></svg><?= (int)$p['bambini'] ?></th><td><?= e(eur($p['feriale'])) ?></td><td><?= e(eur($p['weekend'])) ?></td></tr>
+<?php endforeach; ?>
             </tbody>
           </table>
-          <p class="price-extra"><span>Bambino extra oltre il pacchetto</span><strong>7,00 € cad.</strong></p>
+          <p class="price-extra"><span>Bambino extra oltre il pacchetto</span><strong><?= e(eur($imp['extra_bambino'], true)) ?> cad.</strong></p>
         </div>
 
         <div class="includes">
           <div class="list-card">
             <h3><svg aria-hidden="true"><use href="#i-crown"/></svg>Il pacchetto comprende</h3>
             <ul class="check-list">
-              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Buffet bimbi</li>
-              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Torta</li>
-              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Allestimento tavolo torta</li>
-              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Inviti</li>
-              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Animazione</li>
-              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Foto della festa, inviate su WhatsApp</li>
+<?php foreach ($imp['compreso'] as $v): ?>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><?= e($v) ?></li>
+<?php endforeach; ?>
             </ul>
           </div>
           <div class="list-card list-card--out">
             <h3>Non compreso</h3>
             <ul class="check-list">
-              <li><svg aria-hidden="true"><use href="#i-minus"/></svg>Bibite e plastiche</li>
-              <li><svg aria-hidden="true"><use href="#i-minus"/></svg>Adulti: buffet con noi o buffet esterno, con coperto</li>
-              <li><svg aria-hidden="true"><use href="#i-minus"/></svg>Servizi opzionali</li>
+<?php foreach ($imp['non_compreso'] as $v): ?>
+              <li><svg aria-hidden="true"><use href="#i-minus"/></svg><?= e($v) ?></li>
+<?php endforeach; ?>
             </ul>
           </div>
           <a class="btn btn--fuchsia" href="#prenota"><svg aria-hidden="true"><use href="#m-cal"/></svg>Scegli data e orario</a>
@@ -341,7 +305,7 @@
         <span class="kicker">Prenota la festa</span>
         <h2 id="t-prenota">Scegli il giorno della festa</h2>
       </div>
-      <form class="booking" data-booking data-mode="client" novalidate>
+      <form class="booking" data-booking data-mode="client" data-pacchetti="<?= e(json_encode($pacchetti_js)) ?>" data-extra="<?= e($imp['extra_bambino']) ?>" novalidate>
         <div class="b-errors" data-errors tabindex="-1" role="alert" hidden></div>
         <div class="booking-grid">
           <fieldset class="b-card">
@@ -395,7 +359,7 @@
         <div>
           <span class="kicker">Gioco libero</span>
           <h2 id="t-gioco">Un'ora nel castello</h2>
-          <p class="freeplay-price"><span class="big">5 €</span><span class="per">a bambino · 1 ora</span></p>
+          <p class="freeplay-price"><span class="big"><?= e(eur($gioco)) ?></span><span class="per">a bambino · 1 ora</span></p>
           <p class="badge"><svg aria-hidden="true"><use href="#i-sock"/></svg>Calzini antiscivolo obbligatori</p>
           <div><a class="btn" href="tel:+393387770610"><svg aria-hidden="true"><use href="#i-phone"/></svg>Chiama</a></div>
         </div>
@@ -430,14 +394,9 @@
         <h2 id="t-extra">Per una festa ancora più magica</h2>
       </div>
       <ul class="extras">
-        <li class="extra"><svg aria-hidden="true"><use href="#s-zucchero"/></svg><h3>Zucchero filato</h3></li>
-        <li class="extra"><svg aria-hidden="true"><use href="#s-popcorn"/></svg><h3>Pop corn</h3></li>
-        <li class="extra"><svg aria-hidden="true"><use href="#s-balloon"/></svg><h3>Balloon art</h3></li>
-        <li class="extra"><svg aria-hidden="true"><use href="#s-trucco"/></svg><h3>Truccatrice bimbi</h3></li>
-        <li class="extra"><svg aria-hidden="true"><use href="#s-trasformista"/></svg><h3>Trasformista</h3></li>
-        <li class="extra"><svg aria-hidden="true"><use href="#s-tesoro"/></svg><h3>Caccia al tesoro</h3></li>
-        <li class="extra"><svg aria-hidden="true"><use href="#s-mascotte"/></svg><h3>Mascotte</h3></li>
-        <li class="extra"><svg aria-hidden="true"><use href="#s-magia"/></svg><h3>Spettacoli di magia e bolle</h3></li>
+<?php foreach ($imp['servizi'] as $sv): ?>
+        <li class="extra"><svg aria-hidden="true"><use href="#s-<?= e($sv['icona']) ?>"/></svg><h3><?= e($sv['nome']) ?></h3></li>
+<?php endforeach; ?>
       </ul>
       <p class="extras-more">…e tanto altro!</p>
     </div>
@@ -557,7 +516,7 @@
 </footer>
 
 
-<script src="js/main.js" defer></script>
-<script src="js/booking.js" defer></script>
+<script src="<?= asset('js/main.js') ?>" defer></script>
+<script src="<?= asset('js/booking.js') ?>" defer></script>
 </body>
 </html>

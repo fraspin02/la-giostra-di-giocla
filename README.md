@@ -1,20 +1,33 @@
 # La giostra di Giocla — sito vetrina
 
-Sito statico (HTML/CSS/JS, nessuna dipendenza) per la ludoteca La giostra di Giocla, Via Roberto Wenner 65, Salerno.
+Sito PHP + SQLite (nessuna libreria esterna) per la ludoteca La giostra di Giocla, Via Roberto Wenner 65, Salerno. Pensato per un hosting condiviso con Apache e PHP 8.
 
-- `site/` — il sito pubblicato (GitHub Pages via `.github/workflows/pages.yml`)
+- `site/` — il sito da caricare nella cartella pubblica dell'hosting
 - `docs/` — brand brief e design brief
 - `design-system/` — design system (ui-ux-pro-max)
 - `assets/logo/` — logo sorgente (mono e a colori)
 
-Anteprima locale: `python -m http.server 5173 --directory site`
+Anteprima locale (PHP 8 con `pdo_sqlite`):
 
-## Calendario prenotazioni (esempio)
+```
+php -d extension=pdo_sqlite -S localhost:5173 -t site site/router.php
+```
 
-- Sezione `#prenota` in home: il cliente sceglie giorno e fascia, compila i dati e invia la richiesta su WhatsApp (messaggio precompilato). Il sito non salva dati.
-- Fasce e slot occupati: `site/data/slots.json` (dati di esempio).
-- Pannello gestore demo: `site/admin.html` (non linkato, noindex). Le modifiche restano nel `localStorage` del browser; "Esporta slots.json" scarica il file da sostituire in `site/data/`.
-- Per un backend vero (es. Supabase) basta sostituire `Store.load` / `Store.save` in `site/js/booking.js`.
+## Backend
+
+- `site/index.php` — la home: prezzi, pacchetto, servizi e dati per Google vengono dal database.
+- `site/admin.php` — area gestore (noindex, non linkata). Al primo accesso chiede di creare la password. Gestisce calendario, prezzi dei pacchetti, bambino extra, gioco libero, fasce orarie, voci del pacchetto, servizi extra, cambio password e backup.
+- `site/api.php` — calendario (lettura pubblica) e modifiche del gestore (sessione + token CSRF).
+- `site/inc/` — codice condiviso; `site/private/giocla.sqlite` — database, creato da solo al primo avvio con i valori iniziali. Entrambe le cartelle sono bloccate da `.htaccess` (in locale da `router.php`).
+- Login: massimo 5 tentativi sbagliati ogni 15 minuti per indirizzo IP.
+- Il cliente sceglie giorno e fascia e invia la richiesta su WhatsApp: il sito non salva i dati dei clienti.
+
+### Rilascio su hosting condiviso
+
+1. Carica il contenuto di `site/` nella cartella pubblica (su OVH: `www/`), con FTP o file manager.
+2. Verifica che la cartella `private/` sia scrivibile da PHP e che `https://…/private/giocla.sqlite` risponda 403.
+3. Apri subito `https://…/admin.php` e crea la password del gestore.
+4. Attiva l'HTTPS (Let's Encrypt) dal pannello dell'hosting.
 
 ## Instagram (ultimi post/reel)
 

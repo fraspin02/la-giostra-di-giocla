@@ -4,8 +4,10 @@
   var root=document.querySelector('[data-booking]');
   if(!root)return;
   var MODE=root.getAttribute('data-mode')||'client';
-  var PREZZI={15:[330,340],20:[360,380],25:[400,420],30:[440,460],35:[480,500],40:[520,540]};
-  var EXTRA=7, WA='393387770610', DEMO_KEY='giocla-slots-demo';
+  // Prezzi scritti dal server (index.php) leggendo il database.
+  var PACCHETTI=[], EXTRA=0, WA='393387770610';
+  try{PACCHETTI=JSON.parse(root.getAttribute('data-pacchetti')||'[]');EXTRA=+root.getAttribute('data-extra')||0}catch(e){}
+  PACCHETTI.sort(function(a,b){return a.bambini-b.bambini});
   var fmtMonth=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'});
   var fmtLong=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   var DOW=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
@@ -16,20 +18,21 @@
   function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
   function addMonths(d,n){return new Date(d.getFullYear(),d.getMonth()+n,1)}
   function weekend(d){var g=d.getDay();return g===0||g===6}
-  function euro(n){return n.toLocaleString('it-IT')+' €'}
+  function euro(n){var d=n%1?2:0;return n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d})+' €'}
 
-  /* ---- Adapter dati ----
-     ESEMPIO: legge data/slots.json; il pannello demo salva le modifiche nel localStorage
-     di questo browser. Per un backend vero (es. Supabase) basta sostituire load/save. */
+  /* ---- Dati: api.php (database SQLite sul server) ---- */
   var Store={
     load:function(){
-      return fetch('data/slots.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-        try{var d=JSON.parse(localStorage.getItem(DEMO_KEY)||'null');if(d&&d.occupati)j.occupati=d.occupati}catch(e){}
+      return fetch('api.php?a=calendario',{cache:'no-store'}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(j){
         j.occupati=j.occupati||{};return j;
       });
     },
-    save:function(data){localStorage.setItem(DEMO_KEY,JSON.stringify({occupati:data.occupati,updated:new Date().toISOString()}))},
-    reset:function(){localStorage.removeItem(DEMO_KEY)}
+    toggle:function(data,fascia,occupato){
+      var m=document.querySelector('meta[name=csrf]');
+      return fetch('api.php?a=occupato',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF':m?m.content:''},
+        body:JSON.stringify({data:data,fascia:fascia,occupato:occupato})})
+        .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.errore||'Errore');j.occupati=j.occupati||{};return j})});
+    }
   };
 
   var data=null, today=new Date(); today.setHours(0,0,0,0);
@@ -119,33 +122,31 @@
   if(MODE==='admin'){
     slotsEl.addEventListener('click',function(e){
       var b=e.target.closest('[data-toggle]');if(!b)return;
-      var id=b.getAttribute('data-toggle'),list=(data.occupati[selected]||[]).slice(),i=list.indexOf(id);
-      if(i>-1)list.splice(i,1);else list.push(id);
-      if(list.length)data.occupati[selected]=list;else delete data.occupati[selected];
-      Store.save(data);renderCal();renderSlots();
-      var again=slotsEl.querySelector('[data-toggle="'+id+'"]');if(again)again.focus();
+      var id=b.getAttribute('data-toggle'),occ=(data.occupati[selected]||[]).indexOf(id)<0;
+      b.disabled=true;
+      Store.toggle(selected,id,occ).then(function(j){data=j}).catch(function(err){alert(err.message||'Errore di salvataggio')}).then(function(){
+        renderCal();renderSlots();
+        var again=slotsEl.querySelector('[data-toggle="'+id+'"]');if(again)again.focus();
+      });
     });
-    var exp=document.querySelector('[data-export]'),rst=document.querySelector('[data-reset]');
-    if(exp)exp.addEventListener('click',function(){
-      var out={fasce:data.fasce,occupati:data.occupati};
-      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='slots.json';a.click();
-    });
-    if(rst)rst.addEventListener('click',function(){Store.reset();Store.load().then(function(j){data=j;renderCal();renderSlots()})});
   }
 
   /* ---- Modulo cliente ---- */
   var form=MODE==='client'?root:null;
   function dayIdx(){return selected&&weekend(fromIso(selected))?1:0}
-  // Pacchetto più conveniente: il più grande fino al numero di bambini (min 15, max 40) + 7 € per ogni bambino in più.
+  // Pacchetto: il più grande fino al numero di bambini (almeno il più piccolo) + extra per ogni bambino in più.
   function quote(n){
-    var pk=Math.min(40,Math.max(15,Math.floor(n/5)*5));
-    return {pk:pk,ex:Math.max(0,n-pk),tot:PREZZI[pk][dayIdx()]+Math.max(0,n-pk)*EXTRA};
+    if(!PACCHETTI.length)return null;
+    var p=PACCHETTI[0];PACCHETTI.forEach(function(x){if(x.bambini<=n)p=x});
+    var ex=Math.max(0,n-p.bambini);
+    return {pk:p.bambini,ex:ex,tot:(dayIdx()?p.weekend:p.feriale)+ex*EXTRA};
   }
   function kids(){return form?parseInt(form.elements.bambini.value,10)||0:0}
   function updateTotal(){
     if(!form)return;
     var out=form.querySelector('[data-total]'), n=kids();
-    out.value=n>0?(selected?'':'da ')+euro(quote(n).tot):'—';
+    var q=n>0?quote(n):null;
+    out.value=q?(selected?'':'da ')+euro(q.tot):'—';
   }
   function setError(name,msg){
     var f=form.querySelector('[data-err="'+name+'"]');if(f){f.textContent=msg;f.hidden=false}
@@ -174,7 +175,7 @@
         box.hidden=false;box.focus();return;
       }
       box.hidden=true;
-      var d=fromIso(selected), n=kids(), q=quote(n);
+      var d=fromIso(selected), n=kids(), q=quote(n)||{tot:0};
       var anni=E.anni.value?', '+E.anni.value+' anni':'';
       var lines=[
         'Ciao! Vorrei informazioni per un evento.',
