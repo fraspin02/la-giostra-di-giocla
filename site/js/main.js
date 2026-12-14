@@ -80,3 +80,28 @@
   },{rootMargin:'600px'});
   io.observe(document.getElementById('instagram')||document.body);
 })();
+
+/* Galleria ludoteca: foto ingrandita al click */
+(function(){
+  var figs=document.querySelectorAll('.gallery figure');if(!figs.length||!window.HTMLDialogElement)return;
+  var d=document.createElement('dialog');d.className='lightbox';
+  d.innerHTML='<button type="button" class="lightbox-close" aria-label="Chiudi">&times;</button><div class="lightbox-img"></div>';
+  document.body.appendChild(d);
+  var box=d.querySelector('.lightbox-img');
+  d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.lightbox-close')||e.target.closest('.lightbox-img'))d.close()});
+  [].forEach.call(figs,function(f){
+    var pic=f.querySelector('picture');if(!pic)return;
+    f.tabIndex=0;f.setAttribute('role','button');
+    var img=pic.querySelector('img');f.setAttribute('aria-label','Ingrandisci: '+(f.querySelector('figcaption')||{}).textContent);
+    var open=function(){
+      var c=pic.cloneNode(true);
+      [].forEach.call(c.querySelectorAll('source'),function(s){s.sizes='100vw'});
+      var ci=c.querySelector('img');ci.loading='eager';ci.removeAttribute('sizes');
+      var big=pic.querySelector('source[type="image/webp"]');
+      if(big){var u=big.srcset.split(',').pop().trim().split(' ')[0].replace('.webp','.jpg');ci.src=u}
+      box.innerHTML='';box.appendChild(c);d.showModal();
+    };
+    f.addEventListener('click',open);
+    f.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+  });
+})();

@@ -401,3 +401,9 @@ fieldset.field legend{margin-bottom:.35rem;padding:0}
 /* ---------- Admin ---------- */
 .admin-bar{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
 .admin-note{margin:0 0 1.25rem;padding:.8rem 1rem;border-radius:14px;background:var(--yellow-soft);font-weight:700}
+.gallery figure[role=button]{cursor:zoom-in}
+.gallery figure[role=button]:focus-visible{outline:3px solid var(--plum-ink);outline-offset:3px}
+.lightbox{padding:0;border:0;background:transparent;max-width:96vw;max-height:92vh;overflow:visible}
+.lightbox::backdrop{background:rgba(20,10,25,.85)}
+.lightbox-img img{display:block;max-width:96vw;max-height:92vh;width:auto;height:auto;border-radius:var(--radius);cursor:zoom-out}
+.lightbox-close{position:absolute;top:-.75rem;right:-.75rem;width:2.75rem;height:2.75rem;border-radius:50%;border:0;background:#fff;color:var(--plum-ink);font-size:1.75rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);z-index:1}

@@ -177,7 +177,7 @@
       var d=fromIso(selected), n=kids(), q=quote(n);
       var anni=E.anni.value?', '+E.anni.value+' anni':'';
       var lines=[
-        'Ciao! Vorrei prenotare una festa di compleanno alla Giostra di Giocla.',
+        'Ciao! Vorrei informazioni per un evento.',
         '',
         '📅 Data: '+fmtLong.format(d),
         '🕓 Fascia: '+form.querySelector('input[name=fascia]:checked').value,
