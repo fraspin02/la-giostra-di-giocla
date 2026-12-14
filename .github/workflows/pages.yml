@@ -36,6 +36,10 @@ jobs:
         if: ${{ env.GOOGLE_PLACES_KEY != '' || env.FB_PAGE_TOKEN != '' }}
         continue-on-error: true
         run: node scripts/fetch-reviews.mjs
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite
       - name: Anteprima statica (PHP -> HTML)
         run: bash scripts/build-static.sh site
       - name: Blocca l'indicizzazione della copia su GitHub Pages
