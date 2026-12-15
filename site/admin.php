@@ -72,15 +72,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             torna('prezzi');
 
         case 'fasce':
-            $fasce = impostazioni()['fasce'];
-            foreach ($fasce as $gruppo => &$lista) {
-                foreach ($lista as &$f) {
-                    $v = testo((string)($_POST['orario'][$gruppo][$f['id']] ?? $f['orario']), 40);
-                    if ($v === '') { flash('Inserisci l\'orario di ogni fascia.', false); torna('fasce'); }
-                    $f['orario'] = $v;
+            $fasce = [];
+            foreach (GIORNI as $g => $giorno) {
+                $fasce[$g] = [];
+                $usati = [];
+                foreach ((array)($_POST['fascia'][$g] ?? []) as $r) {
+                    $nome = testo((string)($r['nome'] ?? ''), 40);
+                    $orario = testo((string)($r['orario'] ?? ''), 40);
+                    if ($nome === '' && $orario === '') continue;
+                    if ($nome === '' || $orario === '') { flash($giorno . ': inserisci nome e orario di ogni fascia.', false); torna('fasce'); }
+                    $id = (string)($r['id'] ?? '');
+                    if (!preg_match('/^[a-z0-9]{1,12}$/', $id) || isset($usati[$id])) $id = 'f' . bin2hex(random_bytes(4));
+                    $usati[$id] = true;
+                    $fasce[$g][] = ['id' => $id, 'nome' => $nome, 'orario' => $orario];
                 }
+                usort($fasce[$g], fn($a, $b) => strnatcmp($a['orario'], $b['orario']));
+                if (count($fasce[$g]) > 8) { flash($giorno . ': al massimo 8 fasce.', false); torna('fasce'); }
             }
-            unset($lista, $f);
             salva_impostazione('fasce', $fasce);
             flash('Fasce orarie salvate.');
             torna('fasce');
@@ -129,6 +137,14 @@ function riga_pacchetto($i, ?array $p, callable $fmt): void { ?>
                   <input type="text" name="feriale[<?= $i ?>]" inputmode="decimal" required value="<?= $p ? e($fmt($p['feriale'])) : '' ?>" aria-label="Prezzo lunedì-venerdì">
                   <input type="text" name="weekend[<?= $i ?>]" inputmode="decimal" required value="<?= $p ? e($fmt($p['weekend'])) : '' ?>" aria-label="Prezzo sabato-domenica">
                   <?= bottone_togli($p ? 'il pacchetto da ' . (int)$p['bambini'] . ' bambini' : 'il pacchetto') ?>
+                </li>
+<?php }
+function riga_fascia(int $g, $i, ?array $f): void { $n = "fascia[$g][$i]"; ?>
+                <li class="rep-row rep-row--fascia">
+                  <input type="hidden" name="<?= $n ?>[id]" value="<?= e($f['id'] ?? '') ?>">
+                  <input type="text" name="<?= $n ?>[nome]" required maxlength="40" value="<?= e($f['nome'] ?? '') ?>" aria-label="Nome della fascia" placeholder="Pomeriggio">
+                  <input type="text" name="<?= $n ?>[orario]" required maxlength="40" value="<?= e($f['orario'] ?? '') ?>" aria-label="Orario" placeholder="16:00 – 19:00">
+                  <?= bottone_togli($f ? $f['nome'] . ' ' . GIORNI[$g] : 'la fascia') ?>
                 </li>
 <?php }
 function riga_voce(string $nome, $i, string $v): void { ?>
@@ -306,18 +322,19 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
         <div class="b-card adm-card">
       <form method="post">
         <input type="hidden" name="csrf" value="<?= e(csrf()) ?>"><input type="hidden" name="azione" value="fasce">
-<?php foreach (['feriali' => 'Lunedì–Venerdì', 'weekend' => 'Sabato–Domenica'] as $g => $titolo): ?>
-        <fieldset class="admin-fs">
-          <legend><?= $titolo ?></legend>
-<?php foreach ($imp['fasce'][$g] as $f): ?>
-          <div class="field admin-inline">
-            <label for="o-<?= $g ?>-<?= e($f['id']) ?>"><?= e($f['nome']) ?></label>
-            <input type="text" id="o-<?= $g ?>-<?= e($f['id']) ?>" name="orario[<?= $g ?>][<?= e($f['id']) ?>]" value="<?= e($f['orario']) ?>" required maxlength="40">
+<?php foreach (GIORNI as $g => $giorno): ?>
+        <fieldset class="admin-fs adm-day">
+          <legend><?= $giorno ?></legend>
+          <div class="rep" data-rep>
+            <ul class="rep-list" data-rep-list>
+<?php foreach ($imp['fasce'][$g] as $i => $f) riga_fascia($g, $i, $f); ?>
+            </ul>
+            <template data-rep-tpl><?php riga_fascia($g, '__i__', null); ?></template>
+            <button type="button" class="rep-add" data-rep-add><svg aria-hidden="true"><use href="#a-plus"/></svg>Aggiungi fascia</button>
           </div>
-<?php endforeach; ?>
         </fieldset>
 <?php endforeach; ?>
-        <button class="btn btn--fuchsia" type="submit">Salva fasce</button>
+        <button class="btn btn--fuchsia adm-save" type="submit">Salva fasce</button>
       </form>
         </div>
       </section>

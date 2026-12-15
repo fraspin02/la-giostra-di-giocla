@@ -57,7 +57,8 @@ function default_impostazioni(): array {
             ['nome' => 'Mascotte', 'icona' => 'mascotte'],
             ['nome' => 'Spettacoli di magia e bolle', 'icona' => 'magia'],
         ],
-        'fasce' => ['feriali' => [$pom, $sera], 'weekend' => [$mat, $pom, $sera]],
+        // Fasce per giorno della settimana: 1 = lunedì ... 7 = domenica
+        'fasce' => [1 => [$pom, $sera], 2 => [$pom, $sera], 3 => [$pom, $sera], 4 => [$pom, $sera], 5 => [$pom, $sera], 6 => [$mat, $pom, $sera], 7 => [$mat, $pom, $sera]],
     ];
 }
 
@@ -82,6 +83,7 @@ function impostazioni(): array {
         if ($v !== null) $out[$r['chiave']] = $v;
     }
     usort($out['pacchetti'], fn($a, $b) => $a['bambini'] <=> $b['bambini']);
+    $out['fasce'] = fasce_per_giorno($out['fasce']);
     return $out;
 }
 
@@ -90,10 +92,26 @@ function salva_impostazione(string $chiave, $valore): void {
         ->execute([$chiave, json_encode($valore, JSON_UNESCAPED_UNICODE)]);
 }
 
+const GIORNI = [1 => 'Lunedì', 2 => 'Martedì', 3 => 'Mercoledì', 4 => 'Giovedì', 5 => 'Venerdì', 6 => 'Sabato', 7 => 'Domenica'];
+
+/* Fasce sempre nella forma 1..7 => [fasce]; converte il vecchio formato feriali/weekend */
+function fasce_per_giorno(array $fasce): array {
+    if (isset($fasce['feriali']) || isset($fasce['weekend'])) {
+        $fasce = [1 => $fasce['feriali'] ?? [], 2 => $fasce['feriali'] ?? [], 3 => $fasce['feriali'] ?? [], 4 => $fasce['feriali'] ?? [],
+                  5 => $fasce['feriali'] ?? [], 6 => $fasce['weekend'] ?? [], 7 => $fasce['weekend'] ?? []];
+    }
+    $out = [];
+    foreach (GIORNI as $g => $_) $out[$g] = array_values((array)($fasce[$g] ?? $fasce[(string)$g] ?? []));
+    return $out;
+}
+
 /* Fasce con l'etichetta pronta per calendario e messaggio WhatsApp */
 function fasce_pubbliche(array $fasce): array {
-    $map = fn($l) => array_map(fn($f) => ['id' => $f['id'], 'label' => trim($f['nome'] . ' ' . $f['orario'])], $l);
-    return ['feriali' => $map($fasce['feriali']), 'weekend' => $map($fasce['weekend'])];
+    $out = [];
+    foreach (fasce_per_giorno($fasce) as $g => $l) {
+        $out[$g] = array_map(fn($f) => ['id' => $f['id'], 'label' => trim($f['nome'] . ' ' . $f['orario'])], $l);
+    }
+    return $out;
 }
 
 function occupati(): array {

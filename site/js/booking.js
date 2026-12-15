@@ -53,10 +53,11 @@
 
   var calEl=root.querySelector('[data-cal]'), slotsEl=root.querySelector('[data-slots]'), dateInput=root.querySelector('input[name=data]');
 
-  function fasce(d){return weekend(d)?data.fasce.weekend:data.fasce.feriali}
+  function fasce(d){return data.fasce[d.getDay()||7]||[]}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function busy(d){return data.occupati[iso(d)]||[]}
-  function status(d){var f=fasce(d),b=busy(d),n=f.filter(function(s){return b.indexOf(s.id)>-1}).length;return n===0?'free':(n===f.length?'full':'partial')}
-  function inRange(d){return d>=minDate&&d<=maxDate}
+  function status(d){var f=fasce(d),b=busy(d),n=f.filter(function(s){return b.indexOf(s.id)>-1}).length;return !f.length?'closed':n===0?'free':(n===f.length?'full':'partial')}
+  function inRange(d){return d>=minDate&&d<=maxDate&&fasce(d).length>0}
 
   function renderCal(){
     var first=new Date(view.getFullYear(),view.getMonth(),1), lead=(first.getDay()+6)%7, days=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
@@ -89,10 +90,10 @@
     f.forEach(function(s){
       var isBusy=b.indexOf(s.id)>-1;
       if(MODE==='admin'){
-        html+='<li class="slot"><button type="button" class="slot-btn'+(isBusy?' is-busy':'')+'" data-toggle="'+s.id+'" aria-pressed="'+isBusy+'"><span>'+s.label+'</span><span class="slot-state">'+(isBusy?'Occupato':'Libero')+'</span></button></li>';
+        html+='<li class="slot"><button type="button" class="slot-btn'+(isBusy?' is-busy':'')+'" data-toggle="'+esc(s.id)+'" aria-pressed="'+isBusy+'"><span>'+esc(s.label)+'</span><span class="slot-state">'+(isBusy?'Occupato':'Libero')+'</span></button></li>';
       }else if(!isBusy){
-        var id='fascia-'+s.id;
-        html+='<li class="slot"><input type="radio" name="fascia" id="'+id+'" value="'+s.label+'"><label for="'+id+'"><span>'+s.label+'</span><span class="slot-state">Libero</span></label></li>';
+        var id='fascia-'+esc(s.id);
+        html+='<li class="slot"><input type="radio" name="fascia" id="'+id+'" value="'+esc(s.label)+'"><label for="'+id+'"><span>'+esc(s.label)+'</span><span class="slot-state">Libero</span></label></li>';
       }
     });
     slotsEl.innerHTML=html+'</ul>';

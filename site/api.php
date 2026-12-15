@@ -32,7 +32,7 @@ try {
         $data = (string)($in['data'] ?? '');
         $fascia = (string)($in['fascia'] ?? '');
         $d = DateTime::createFromFormat('!Y-m-d', $data);
-        $ids = array_column(array_merge(...array_values(impostazioni()['fasce'])), 'id');
+        $ids = $d ? array_column(impostazioni()['fasce'][(int)$d->format('N')], 'id') : [];
         if (!$d || $d->format('Y-m-d') !== $data || !in_array($fascia, $ids, true)) rispondi(['errore' => 'Dati non validi'], 422);
         if (!empty($in['occupato'])) {
             db()->prepare('INSERT OR IGNORE INTO occupati (data, fascia) VALUES (?, ?)')->execute([$data, $fascia]);
