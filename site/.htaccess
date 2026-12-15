@@ -27,4 +27,6 @@ AddType application/manifest+json .webmanifest
   RewriteRule ^ https://www.lagiostradigiocla.it%{REQUEST_URI} [L,R=301]
   # Pagina di confronto con la hero foto: stesso indirizzo dell'anteprima su GitHub Pages
   RewriteRule ^hero-b\.html$ hero-b.php [L]
+  # Sitemap con la data dell'ultima modifica fatta dal gestore
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
 </IfModule>

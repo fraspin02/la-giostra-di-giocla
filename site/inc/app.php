@@ -92,8 +92,18 @@ function impostazioni(): array {
 }
 
 function salva_impostazione(string $chiave, $valore): void {
-    db()->prepare('INSERT INTO impostazioni (chiave, valore) VALUES (?, ?) ON CONFLICT(chiave) DO UPDATE SET valore = excluded.valore')
-        ->execute([$chiave, json_encode($valore, JSON_UNESCAPED_UNICODE)]);
+    $q = db()->prepare('INSERT INTO impostazioni (chiave, valore) VALUES (?, ?) ON CONFLICT(chiave) DO UPDATE SET valore = excluded.valore');
+    $q->execute([$chiave, json_encode($valore, JSON_UNESCAPED_UNICODE)]);
+    // Data dell'ultima modifica dei contenuti, per la sitemap
+    if ($chiave !== 'aggiornato') $q->execute(['aggiornato', json_encode(date('c'))]);
+}
+
+/* Ultima modifica della home: contenuti salvati dalla dashboard o file del sito, la più recente */
+function ultima_modifica_home(): int {
+    $t = max(filemtime(__DIR__ . '/../index.php'), filemtime(__DIR__ . '/testi.php'), filemtime(__DIR__ . '/app.php'));
+    $v = db()->query("SELECT valore FROM impostazioni WHERE chiave = 'aggiornato'")->fetchColumn();
+    if ($v && ($d = strtotime((string)json_decode($v)))) $t = max($t, $d);
+    return $t;
 }
 
 const GIORNI = [1 => 'Lunedì', 2 => 'Martedì', 3 => 'Mercoledì', 4 => 'Giovedì', 5 => 'Venerdì', 6 => 'Sabato', 7 => 'Domenica'];
