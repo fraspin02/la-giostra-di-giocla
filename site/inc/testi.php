@@ -28,7 +28,7 @@ return [
     'ludoteca.dato4' => 'Tutto l\'anno',
     'ludoteca.dato4_testo' => 'riscaldato e climatizzato',
     'ludoteca.ascensore' => 'Ascensore speciale per bambini con disabilità',
-    'ludoteca.foto1' => 'Il playground',
+    'ludoteca.foto1' => 'L\'area gioco',
     'ludoteca.foto2' => 'La sala feste',
     'ludoteca.foto3' => 'La torre',
     'feste.sopratitolo' => 'Feste di compleanno',
