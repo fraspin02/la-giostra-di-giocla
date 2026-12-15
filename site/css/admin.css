@@ -158,3 +158,11 @@
   .up-row{grid-template-columns:1fr auto}
   .up-slot{grid-column:1/-1}
 }
+/* Fasce occupate nel calendario gestore: rosso leggero invece del blocco pieno */
+.adm .slot .slot-btn.is-busy{background:#FDECEE;border-color:#F4C3C9;border-left:6px solid var(--red);color:var(--plum-ink)}
+.adm .slot .slot-btn.is-busy:hover{background:#FBE0E4}
+.adm .slot .slot-btn.is-busy .slot-state{padding:.25rem .6rem;border-radius:999px;background:var(--red);color:var(--white);font-size:.75rem}
+.adm .slot .slot-btn.is-busy .slot-who{color:var(--plum-muted)}
+.adm .slot .slot-tel{left:calc(1rem + 4px);background:var(--white);color:var(--blue-strong);border:1px solid #F4C3C9}
+.adm .slot .slot-tel:hover{background:#EAF6FC}
+.adm .slot .slot-tel:focus-visible{outline-color:var(--blue-strong)}
