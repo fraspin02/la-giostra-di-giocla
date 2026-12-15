@@ -3,6 +3,8 @@ declare(strict_types=1);
 require __DIR__ . '/inc/app.php';
 $imp = impostazioni();
 // Modalità modifica testi: solo per il gestore loggato (nell'anteprima statica: generata a parte)
+// Variante della hero con la foto a tutto schermo (pagina hero-b): hero-b.php o, nella build statica, GIOCLA_HERO=foto
+$hero_foto = ($hero_foto ?? false) || getenv('GIOCLA_HERO') === 'foto';
 $modifica = statica() ? getenv('GIOCLA_EDIT') === '1' : isset($_GET['modifica']);
 if ($modifica && !statica() && !loggato()) { header('Location: admin.php', true, 303); exit; }
 if ($modifica) header('Cache-Control: no-store');
@@ -59,9 +61,14 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
 
 <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<?php if ($hero_foto): ?>
+<meta name="robots" content="noindex, follow">
+<link rel="preload" as="image" href="img/playground-castello-1200.avif" imagesrcset="img/playground-castello-800.avif 800w, img/playground-castello-1200.avif 1200w" imagesizes="100vw" type="image/avif" fetchpriority="high">
+<?php else: ?>
 <link rel="preload" as="image" href="img/playground-castello-800.avif" imagesrcset="img/playground-castello-800.avif 800w, img/playground-castello-1200.avif 1200w" imagesizes="(min-width: 860px) 480px, 86vw" type="image/avif" fetchpriority="high">
+<?php endif; ?>
 <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
-<link rel="stylesheet" href="<?= asset('css/hero-b.css') ?>">
+<?php if (!$hero_foto): ?><link rel="stylesheet" href="<?= asset('css/hero-b.css') ?>"><?php endif; ?>
 <?php if ($modifica): ?>
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf" content="<?= statica() ? '' : e(csrf()) ?>">
@@ -128,7 +135,7 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
 }
 </script>
 </head>
-<body class="overlay-header">
+<body class="overlay-header<?= $hero_foto ? ' header-on-dark' : '' ?>">
 <a class="skip-link" href="#contenuto">Vai al contenuto</a>
 
 <?php include __DIR__ . '/inc/sprite.php'; ?>
@@ -192,6 +199,28 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
 
 <main id="contenuto">
   <!-- HERO -->
+<?php if ($hero_foto): ?>
+  <section class="hero" id="top" aria-labelledby="titolo">
+    <picture class="hero-bg">
+      <source type="image/avif" srcset="img/playground-castello-800.avif 800w, img/playground-castello-1200.avif 1200w" sizes="100vw">
+      <source type="image/webp" srcset="img/playground-castello-800.webp 800w, img/playground-castello-1200.webp 1200w" sizes="100vw">
+      <img src="img/playground-castello-1200.jpg" width="1200" height="900" alt="Il playground a tema castello della ludoteca, con mura dipinte, scudi e percorsi avventura" fetchpriority="high" decoding="async">
+    </picture>
+    <p class="hero-sticker"><span>Feste da<b><?= e(eur($da)) ?></b></span></p>
+    <div class="container hero-in">
+      <p class="hero-eyebrow" data-t="hero.sopratitolo"><?= t('hero.sopratitolo') ?></p>
+      <h1 id="titolo"><span data-t="hero.titolo1"><?= t('hero.titolo1') ?></span> <span class="h1-line"><em data-t="hero.titolo2"><?= t('hero.titolo2') ?></em> <span data-t="hero.titolo3"><?= t('hero.titolo3') ?></span> <span data-t="hero.titolo4"><?= t('hero.titolo4') ?></span></span></h1>
+      <p class="hero-lead" data-t="herofoto.testo"><?= t('herofoto.testo') ?></p>
+      <ul class="hero-facts"><li data-t="herofoto.eta"><?= t('herofoto.eta') ?></li><li><?= $bmin ?>–<?= $bmax ?> bambini</li><li data-t="herofoto.periodo"><?= t('herofoto.periodo') ?></li></ul>
+      <div class="hero-cta">
+        <a class="btn" href="#prenota"><svg aria-hidden="true"><use href="#m-cal"/></svg>Prenota</a>
+        <a class="btn btn--outline-light" href="tel:+393387770610"><svg aria-hidden="true"><use href="#i-phone"/></svg>Chiama</a>
+      </div>
+    </div>
+    <svg class="hero-hills" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 40C180 8 340 12 520 34s340 22 520-6 300-22 400-10v72H0Z" fill="#3C9A3C"/><path d="M0 62c200-28 420-22 640 0s460 16 800-18v46H0Z" fill="#0F5E0F"/><path d="M0 80c260-16 520-10 760 2s480 6 680-6v14H0Z" fill="#FFF8EC"/></svg>
+  </section>
+
+<?php else: ?>
   <section class="hero-classic" id="top" aria-labelledby="titolo">
     <svg class="bunting" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path d="M0 8 Q300 40 600 10 Q900 34 1200 6" fill="none" stroke="#4A2A44" stroke-width="2" opacity=".5"/>
@@ -287,6 +316,7 @@ $pacchetti_js = array_map(fn($p) => ['bambini' => (int)$p['bambini'], 'feriale' 
     </svg>
   </section>
 
+<?php endif; ?>
   <!-- STRUTTURA -->
   <section class="section section--cream" id="struttura" aria-labelledby="t-struttura">
     <div class="container about-grid">

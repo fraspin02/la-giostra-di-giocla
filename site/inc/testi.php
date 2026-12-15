@@ -12,6 +12,10 @@ return [
     'hero.testo2' => 'Tu pensi agli invitati, al resto pensiamo noi.',
     'hero.prezzo' => 'Pacchetti festa da',
     'hero.foto' => 'Dentro il nostro castello',
+    // Solo nella hero con la foto a tutto schermo (pagina hero-b)
+    'herofoto.testo' => '600 mq di torri, scivoli e percorsi avventura. Animazione, torta e buffet bimbi inclusi.',
+    'herofoto.eta' => '0–14 anni',
+    'herofoto.periodo' => 'Tutto l\'anno',
     'ludoteca.testo' => 'Alla Giostra di Giocla i bambini entrano in un antico castello medievale incantato: torri, mura, percorsi avventura, scivoli classici e scivoli con slittino. Al piano superiore si organizzano spettacoli, laboratori ed eventi.',
     'ludoteca.sopratitolo' => 'La ludoteca',
     'ludoteca.titolo' => 'Un vero castello in cui giocare',

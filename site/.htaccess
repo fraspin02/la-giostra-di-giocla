@@ -25,4 +25,6 @@ AddType application/manifest+json .webmanifest
   RewriteCond %{HTTPS} off [OR]
   RewriteCond %{HTTP_HOST} !^www\. [NC]
   RewriteRule ^ https://www.lagiostradigiocla.it%{REQUEST_URI} [L,R=301]
+  # Pagina di confronto con la hero foto: stesso indirizzo dell'anteprima su GitHub Pages
+  RewriteRule ^hero-b\.html$ hero-b.php [L]
 </IfModule>
