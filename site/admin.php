@@ -285,6 +285,8 @@ $fmt = fn($n) => number_format((float)$n, floor((float)$n) == (float)$n ? 0 : 2,
         <div class="slots" data-slots aria-live="polite"></div>
       </div>
         </div>
+        <h3 class="adm-up-title">Prossime feste</h3>
+        <div class="b-card adm-card adm-upcoming" data-upcoming></div>
       </section>
       <section class="adm-panel" id="prezzi" data-title="Prezzi" aria-labelledby="t-prezzi">
         <h2 id="t-prezzi" class="adm-panel-title"><svg aria-hidden="true"><use href="#a-euro"/></svg>Prezzi</h2>

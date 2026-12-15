@@ -23,6 +23,10 @@ function db(): PDO {
     $pdo->exec('CREATE TABLE IF NOT EXISTS occupati (data TEXT NOT NULL, fascia TEXT NOT NULL, PRIMARY KEY (data, fascia))');
     $pdo->exec('CREATE TABLE IF NOT EXISTS gestore (id INTEGER PRIMARY KEY CHECK (id = 1), hash TEXT NOT NULL, aggiornato TEXT NOT NULL)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS tentativi (ip TEXT NOT NULL, ts INTEGER NOT NULL)');
+    // Nome e telefono del cliente per la fascia prenotata (aggiunti dopo: colonne create se mancano)
+    $col = array_column($pdo->query('PRAGMA table_info(occupati)')->fetchAll(), 'name');
+    if (!in_array('nome', $col, true)) $pdo->exec("ALTER TABLE occupati ADD COLUMN nome TEXT NOT NULL DEFAULT ''");
+    if (!in_array('telefono', $col, true)) $pdo->exec("ALTER TABLE occupati ADD COLUMN telefono TEXT NOT NULL DEFAULT ''");
     if ($nuovo || !$pdo->query('SELECT COUNT(*) FROM impostazioni')->fetchColumn()) {
         $ins = $pdo->prepare('INSERT OR IGNORE INTO impostazioni (chiave, valore) VALUES (?, ?)');
         foreach (default_impostazioni() as $k => $v) $ins->execute([$k, json_encode($v, JSON_UNESCAPED_UNICODE)]);
@@ -119,6 +123,15 @@ function occupati(): array {
     $q = db()->prepare('SELECT data, fascia FROM occupati WHERE data >= ? ORDER BY data');
     $q->execute([date('Y-m-d')]);
     foreach ($q as $r) $out[$r['data']][] = $r['fascia'];
+    return $out;
+}
+
+/* Solo per il gestore: nome e telefono del cliente per ogni fascia occupata */
+function dettagli_occupati(): array {
+    $out = [];
+    $q = db()->prepare("SELECT data, fascia, nome, telefono FROM occupati WHERE data >= ? AND (nome <> '' OR telefono <> '') ORDER BY data");
+    $q->execute([date('Y-m-d')]);
+    foreach ($q as $r) $out[$r['data']][$r['fascia']] = ['nome' => $r['nome'], 'telefono' => $r['telefono']];
     return $out;
 }
 

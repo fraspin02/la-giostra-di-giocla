@@ -341,7 +341,7 @@ a.contact-item:hover{transform:translateY(-2px);color:var(--plum-ink)}
 .field{display:grid;gap:.35rem;margin-bottom:1rem}
 .field label,.field legend,.field .lbl{font-weight:800;font-size:.98rem;color:var(--plum-ink)}
 .field .req{color:var(--fuchsia-strong)}
-.field input[type=text],.field input[type=number],.field select,.field textarea{width:100%;min-height:50px;padding:.65rem .9rem;border-radius:14px;border:2px solid rgba(74,42,68,.2);background:var(--white);font:500 1.05rem var(--font-body);color:var(--plum-ink)}
+.field input[type=text],.field input[type=tel],.field input[type=number],.field select,.field textarea{width:100%;min-height:50px;padding:.65rem .9rem;border-radius:14px;border:2px solid rgba(74,42,68,.2);background:var(--white);font:500 1.05rem var(--font-body);color:var(--plum-ink)}
 .field textarea{min-height:96px;resize:vertical}
 .field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:3px solid var(--blue-strong);outline-offset:1px;border-color:var(--blue-strong)}
 .field [aria-invalid="true"]{border-color:var(--red)}

@@ -23,25 +23,30 @@
   /* ---- Dati: api.php (database SQLite sul server).
      Anteprima statica (data-static): legge data/calendario.json e salva le modifiche solo in questo browser. ---- */
   var STATIC=root.hasAttribute('data-static'), DEMO_KEY='giocla-anteprima';
+  var ADMIN=MODE==='admin', dopoCaricamento=function(){};
   var Store={
     load:function(){
-      return fetch(STATIC?'data/calendario.json':'api.php?a=calendario',{cache:'no-store'}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(j){
-        if(STATIC)try{var d=JSON.parse(localStorage.getItem(DEMO_KEY)||'null');if(d)j.occupati=d}catch(e){}
-        j.occupati=j.occupati||{};return j;
+      return fetch(STATIC?'data/calendario.json':'api.php?a=calendario'+(ADMIN?'&dettagli':''),{cache:'no-store'}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(j){
+        if(STATIC)try{var d=JSON.parse(localStorage.getItem(DEMO_KEY)||'null');if(d&&d.o){j.occupati=d.o;j.dettagli=d.d||{}}}catch(e){}
+        j.occupati=j.occupati||{};j.dettagli=j.dettagli||{};return j;
       });
     },
-    toggle:function(giorno,fascia,occupato){
+    // occupato=true: segna (o aggiorna) la fascia con nome e telefono; false: la libera
+    salva:function(giorno,fascia,occupato,info){
       if(STATIC){
-        var occ=JSON.parse(JSON.stringify(data.occupati||{})),l=occ[giorno]||[],i=l.indexOf(fascia);
+        var occ=JSON.parse(JSON.stringify(data.occupati||{})),det=JSON.parse(JSON.stringify(data.dettagli||{}));
+        var l=occ[giorno]||[],i=l.indexOf(fascia),dd=det[giorno]||{};
         if(occupato&&i<0)l.push(fascia);if(!occupato&&i>-1)l.splice(i,1);
+        if(occupato&&info&&(info.nome||info.telefono))dd[fascia]=info;else delete dd[fascia];
         if(l.length)occ[giorno]=l;else delete occ[giorno];
-        try{localStorage.setItem(DEMO_KEY,JSON.stringify(occ))}catch(e){}
-        return Promise.resolve({fasce:data.fasce,occupati:occ});
+        if(Object.keys(dd).length)det[giorno]=dd;else delete det[giorno];
+        try{localStorage.setItem(DEMO_KEY,JSON.stringify({o:occ,d:det}))}catch(e){}
+        return Promise.resolve({fasce:data.fasce,occupati:occ,dettagli:det});
       }
       var m=document.querySelector('meta[name=csrf]');
       return fetch('api.php?a=occupato',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-CSRF':m?m.content:''},
-        body:JSON.stringify({data:giorno,fascia:fascia,occupato:occupato})})
-        .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.errore||'Errore');j.occupati=j.occupati||{};return j})});
+        body:JSON.stringify({data:giorno,fascia:fascia,occupato:occupato,nome:info?info.nome:'',telefono:info?info.telefono:''})})
+        .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.errore||'Errore');j.occupati=j.occupati||{};j.dettagli=j.dettagli||{};return j})});
     }
   };
 
@@ -56,6 +61,7 @@
   function fasce(d){return data.fasce[d.getDay()||7]||[]}
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function busy(d){return data.occupati[iso(d)]||[]}
+  function info_(k,id){return (data.dettagli&&data.dettagli[k]&&data.dettagli[k][id])||null}
   function status(d){var f=fasce(d),b=busy(d),n=f.filter(function(s){return b.indexOf(s.id)>-1}).length;return !f.length?'closed':n===0?'free':(n===f.length?'full':'partial')}
   function inRange(d){return d>=minDate&&d<=maxDate&&fasce(d).length>0}
 
@@ -90,7 +96,10 @@
     f.forEach(function(s){
       var isBusy=b.indexOf(s.id)>-1;
       if(MODE==='admin'){
-        html+='<li class="slot"><button type="button" class="slot-btn'+(isBusy?' is-busy':'')+'" data-toggle="'+esc(s.id)+'" aria-pressed="'+isBusy+'"><span>'+esc(s.label)+'</span><span class="slot-state">'+(isBusy?'Occupato':'Libero')+'</span></button></li>';
+        var info=isBusy&&info_(selected,s.id);
+        html+='<li class="slot"><button type="button" class="slot-btn'+(isBusy?' is-busy':'')+'" data-toggle="'+esc(s.id)+'" aria-pressed="'+isBusy+'"><span class="slot-main"><span>'+esc(s.label)+'</span>'+
+          (info&&info.nome?'<span class="slot-who">'+esc(info.nome)+'</span>':'')+'</span><span class="slot-state">'+(isBusy?'Occupato':'Libero')+'</span></button>'+
+          (info&&info.telefono?'<a class="slot-tel" href="tel:'+esc(info.telefono.replace(/[^0-9+]/g,''))+'"><svg aria-hidden="true"><use href="#i-phone"/></svg>'+esc(info.telefono)+'</a>':'')+'</li>';
       }else if(!isBusy){
         var id='fascia-'+esc(s.id);
         html+='<li class="slot"><input type="radio" name="fascia" id="'+id+'" value="'+esc(s.label)+'"><label for="'+id+'"><span>'+esc(s.label)+'</span><span class="slot-state">Libero</span></label></li>';
@@ -130,38 +139,82 @@
   }
 
   /* ---- Pannello gestore ---- */
-  if(MODE==='admin'){
+  if(ADMIN){
+    var fmtShort=new Intl.DateTimeFormat('it-IT',{weekday:'short',day:'numeric',month:'short'});
     slotsEl.addEventListener('click',function(e){
       var b=e.target.closest('[data-toggle]');if(!b)return;
-      var id=b.getAttribute('data-toggle'),occ=(data.occupati[selected]||[]).indexOf(id)<0;
-      var nome=b.querySelector('span').textContent, giorno=fmtLong.format(fromIso(selected));
-      conferma(occ?'Segnare come occupata?':'Rendere di nuovo libera?', nome+' · '+giorno, occ?'Segna occupata':'Rendi libera', function(si){
-        if(!si){b.focus();return}
-        salva(b,id,occ);
+      var id=b.getAttribute('data-toggle'),libera=(data.occupati[selected]||[]).indexOf(id)<0;
+      var nome=b.querySelector('.slot-main span').textContent, giorno=fmtLong.format(fromIso(selected));
+      apri(libera, nome+' · '+giorno, info_(selected,id), function(scelta,dati){
+        if(!scelta){b.focus();return}
+        salva(id,scelta==='si',dati);
       });
     });
-    // Popup di conferma prima di cambiare una fascia
-    var dlg=document.createElement('dialog');dlg.className='adm-dialog';
+    // Popup: per una fascia libera chiede nome e telefono; per una occupata li mostra e permette di cambiarli o liberarla
+    var dlg=document.createElement('dialog');dlg.className='adm-dialog adm-dialog--fascia';
     dlg.setAttribute('aria-labelledby','adm-dlg-t');dlg.setAttribute('aria-describedby','adm-dlg-d');
-    dlg.innerHTML='<h3 class="adm-dialog-title" id="adm-dlg-t"></h3><p class="adm-dialog-text" id="adm-dlg-d"></p><div class="adm-dialog-actions"><button type="button" class="btn btn--ghost" value="no">Annulla</button><button type="button" class="btn btn--fuchsia" value="si"></button></div>';
-    dlg.addEventListener('click',function(e){var x=e.target.closest('button[value]');if(x)dlg.close(x.value)});
+    dlg.innerHTML='<form class="adm-dialog-form" novalidate><h3 class="adm-dialog-title" id="adm-dlg-t"></h3><p class="adm-dialog-text" id="adm-dlg-d"></p>'+
+      '<div class="field"><label for="adm-dlg-nome">Nome cliente</label><input type="text" id="adm-dlg-nome" maxlength="80" autocomplete="off"></div>'+
+      '<div class="field"><label for="adm-dlg-tel">Telefono</label><input type="tel" id="adm-dlg-tel" maxlength="30" autocomplete="off" inputmode="tel"></div>'+
+      '<p class="field-error" id="adm-dlg-err" hidden></p>'+
+      '<div class="adm-dialog-actions"><button type="button" class="btn btn--danger" value="libera">Rendi libera</button><button type="button" class="btn btn--ghost" value="no">Annulla</button><button type="submit" class="btn btn--fuchsia" value="si"></button></div></form>';
     document.body.appendChild(dlg);
+    var fm=dlg.querySelector('form'),inNome=dlg.querySelector('#adm-dlg-nome'),inTel=dlg.querySelector('#adm-dlg-tel'),err=dlg.querySelector('#adm-dlg-err');
     var cb=null;
-    dlg.addEventListener('close',function(){var f=cb;cb=null;if(f)f(dlg.returnValue==='si')});
-    dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close('no')});
-    function conferma(titolo,testo,ok,fn){
-      dlg.querySelector('.adm-dialog-title').textContent=titolo;
+    function chiudi(v){var f=cb;cb=null;dlg.close();if(f)f(v,{nome:inNome.value.trim().replace(/\s+/g,' '),telefono:inTel.value.trim()})}
+    fm.addEventListener('submit',function(e){
+      e.preventDefault();
+      var t=inTel.value.trim();
+      if(t&&!/^[0-9 +().\/-]{3,30}$/.test(t)){err.textContent='Numero di telefono non valido';err.hidden=false;inTel.focus();return}
+      chiudi('si');
+    });
+    dlg.addEventListener('click',function(e){
+      if(e.target===dlg){chiudi(false);return}
+      var x=e.target.closest('button[value]');if(!x||x.type==='submit')return;
+      chiudi(x.value==='libera'?'libera':false);
+    });
+    dlg.addEventListener('cancel',function(e){e.preventDefault();chiudi(false)});
+    function apri(libera,testo,info,fn){
+      dlg.querySelector('.adm-dialog-title').textContent=libera?'Segnare come occupata?':'Fascia occupata';
       dlg.querySelector('.adm-dialog-text').textContent=testo;
-      dlg.querySelector('[value=si]').textContent=ok;
-      dlg.returnValue='';cb=fn;dlg.showModal();dlg.querySelector('[value=si]').focus();
+      dlg.querySelector('[value=si]').textContent=libera?'Segna occupata':'Salva';
+      dlg.querySelector('[value=libera]').hidden=libera;
+      inNome.value=info?info.nome||'':'';inTel.value=info?info.telefono||'':'';err.hidden=true;
+      cb=fn;dlg.showModal();inNome.focus();
     }
-    function salva(b,id,occ){
-      b.disabled=true;
-      Store.toggle(selected,id,occ).then(function(j){data=j}).catch(function(err){alert(err.message||'Errore di salvataggio')}).then(function(){
-        renderCal();renderSlots();
+    function salva(id,occ,dati){
+      Store.salva(selected,id,occ,occ?dati:null).then(function(j){data=j}).catch(function(e){alert(e.message||'Errore di salvataggio')}).then(function(){
+        renderCal();renderSlots();renderUpcoming();
         var again=slotsEl.querySelector('[data-toggle="'+id+'"]');if(again)again.focus();
       });
     }
+    // Panoramica: prossime fasce occupate, con nome e telefono
+    var upEl=document.querySelector('[data-upcoming]');
+    function renderUpcoming(){
+      if(!upEl)return;
+      var giorni=Object.keys(data.occupati).filter(function(k){return fromIso(k)>=today}).sort().slice(0,60), html='';
+      giorni.forEach(function(k){
+        var d=fromIso(k), f=fasce(d), occ=data.occupati[k];
+        var righe=f.filter(function(s){return occ.indexOf(s.id)>-1});
+        occ.forEach(function(id){if(!f.some(function(s){return s.id===id}))righe.push({id:id,label:'Fascia non più in uso'})});
+        if(!righe.length)return;
+        html+='<li class="up-day"><button type="button" class="up-date" data-goto="'+k+'">'+esc(fmtShort.format(d))+'</button><ul class="up-list">';
+        righe.forEach(function(s){
+          var i=info_(k,s.id);
+          html+='<li class="up-row"><span class="up-slot">'+esc(s.label)+'</span><span class="up-who">'+esc(i&&i.nome?i.nome:'—')+'</span>'+
+            (i&&i.telefono?'<a class="up-tel" href="tel:'+esc(i.telefono.replace(/[^0-9+]/g,''))+'">'+esc(i.telefono)+'</a>':'<span class="up-tel"></span>')+'</li>';
+        });
+        html+='</ul></li>';
+      });
+      upEl.innerHTML=html?'<ul class="up-days">'+html+'</ul>':'<p class="up-empty">Nessuna festa in programma.</p>';
+    }
+    dopoCaricamento=renderUpcoming;
+    if(upEl)upEl.addEventListener('click',function(e){
+      var g=e.target.closest('[data-goto]');if(!g)return;
+      var k=g.getAttribute('data-goto'),d=fromIso(k);
+      view=new Date(d.getFullYear(),d.getMonth(),1);select(k);
+      calEl.scrollIntoView({behavior:'smooth',block:'start'});
+    });
   }
 
   /* ---- Modulo cliente ---- */
@@ -227,7 +280,7 @@
   }
 
   function init(){
-    Store.load().then(function(j){data=j;renderCal();renderSlots();updateTotal()}).catch(function(){
+    Store.load().then(function(j){data=j;renderCal();renderSlots();updateTotal();dopoCaricamento()}).catch(function(){
       calEl.innerHTML='<p class="field-error">Calendario non disponibile. Chiamaci al <a href="tel:+393387770610">338 777 0610</a>.</p>';
     });
   }

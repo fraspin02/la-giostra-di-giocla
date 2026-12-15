@@ -12,16 +12,19 @@ function rispondi($dati, int $codice = 200): never {
     echo json_encode($dati, JSON_UNESCAPED_UNICODE);
     exit;
 }
-function calendario(): array {
+function calendario(bool $dettagli = false): array {
     $imp = impostazioni();
-    return ['fasce' => fasce_pubbliche($imp['fasce']), 'occupati' => (object)occupati()];
+    $out = ['fasce' => fasce_pubbliche($imp['fasce']), 'occupati' => (object)occupati()];
+    // Nome e telefono dei clienti: mai nella risposta pubblica, solo al gestore loggato
+    if ($dettagli && loggato()) $out['dettagli'] = (object)dettagli_occupati();
+    return $out;
 }
 
 $azione = $_GET['a'] ?? '';
 
 try {
     if ($azione === 'calendario' && $_SERVER['REQUEST_METHOD'] === 'GET') {
-        rispondi(calendario());
+        rispondi(calendario(isset($_GET['dettagli'])));
     }
 
     if (!loggato()) rispondi(['errore' => 'Accesso richiesto'], 401);
@@ -35,11 +38,17 @@ try {
         $ids = $d ? array_column(impostazioni()['fasce'][(int)$d->format('N')], 'id') : [];
         if (!$d || $d->format('Y-m-d') !== $data || !in_array($fascia, $ids, true)) rispondi(['errore' => 'Dati non validi'], 422);
         if (!empty($in['occupato'])) {
-            db()->prepare('INSERT OR IGNORE INTO occupati (data, fascia) VALUES (?, ?)')->execute([$data, $fascia]);
+            $pulisci = fn($v, $max) => mb_substr(trim(preg_replace('/\s+/u', ' ', is_string($v) ? $v : '')), 0, $max);
+            $nome = $pulisci($in['nome'] ?? '', 80);
+            $tel = $pulisci($in['telefono'] ?? '', 30);
+            if ($tel !== '' && !preg_match('/^[0-9 +().\/-]{3,30}$/', $tel)) rispondi(['errore' => 'Numero di telefono non valido'], 422);
+            db()->prepare('INSERT INTO occupati (data, fascia, nome, telefono) VALUES (?, ?, ?, ?)
+                           ON CONFLICT(data, fascia) DO UPDATE SET nome = excluded.nome, telefono = excluded.telefono')
+                ->execute([$data, $fascia, $nome, $tel]);
         } else {
             db()->prepare('DELETE FROM occupati WHERE data = ? AND fascia = ?')->execute([$data, $fascia]);
         }
-        rispondi(calendario());
+        rispondi(calendario(true));
     }
 
     if ($azione === 'testi' && $_SERVER['REQUEST_METHOD'] === 'POST') {

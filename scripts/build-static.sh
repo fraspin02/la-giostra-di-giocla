@@ -15,10 +15,16 @@ mkdir -p "$DIR/data"
 "$PHP" -r '
 require $argv[1] . "/inc/app.php";
 // Qualche fascia occupata di esempio nei prossimi sabati, per far vedere il calendario
-$occ = [];
 $d = new DateTime("next saturday");
-foreach ([["mat", "pom"], ["pom"], ["mat", "pom", "sera"], ["sera"]] as $f) { $occ[$d->format("Y-m-d")] = $f; $d->modify("+7 days"); }
-echo json_encode(["fasce" => fasce_pubbliche(impostazioni()["fasce"]), "occupati" => $occ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+// con nomi e numeri inventati, mostrati solo nell area gestore della anteprima
+$nomi = [["Festa di Sofia", "333 123 4567"], ["Compleanno di Luca", "340 765 4321"], ["Famiglia Esposito", ""], ["Festa di Giulia", "329 111 2233"], ["Battesimo di Marco", "347 998 8776"], ["Festa di classe", "331 445 5667"], ["Compleanno di Emma", ""]];
+$occ = []; $det = []; $n = 0;
+foreach ([["mat", "pom"], ["pom"], ["mat", "pom", "sera"], ["sera"]] as $f) {
+    $k = $d->format("Y-m-d"); $occ[$k] = $f;
+    foreach ($f as $id) { [$nome, $tel] = $nomi[$n++ % count($nomi)]; $det[$k][$id] = ["nome" => $nome, "telefono" => $tel]; }
+    $d->modify("+7 days");
+}
+echo json_encode(["fasce" => fasce_pubbliche(impostazioni()["fasce"]), "occupati" => $occ, "dettagli" => $det], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
 ' "$DIR" > "$DIR/data/calendario.json"
 
 grep -q 'data-static' "$DIR/index.html"

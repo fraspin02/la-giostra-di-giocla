@@ -97,6 +97,32 @@
 .adm-dialog-title{margin:0 0 .4rem;font-size:1.35rem}
 .adm-dialog-text{margin:0 0 1.25rem;font-weight:700;color:var(--plum-muted)}
 .adm-dialog-actions{display:flex;gap:.6rem;justify-content:flex-end;flex-wrap:wrap}
+.adm-dialog.adm-dialog--fascia{width:min(30rem,calc(100vw - 2rem))}
+.adm-dialog-form .field{margin-bottom:.8rem}
+.adm-dialog-form .field-error{margin:-.2rem 0 .8rem}
+.adm-dialog-actions [value=libera]{margin-right:auto}
+.adm-dialog-actions [hidden]{display:none}
+.btn--danger{background:#FDE3E3;color:#A3141F;box-shadow:none}
+.btn--danger:hover{background:#F9CACA}
+/* Calendario gestore: chi ha prenotato */
+.adm .slot .slot-btn{text-align:left}
+.slot-main{display:grid;gap:.1rem}
+.slot-who{font:700 .92rem var(--font-body);opacity:.92}
+.slot-tel{display:inline-flex;align-items:center;gap:.4rem;margin:.35rem 0 .2rem .4rem;font-weight:800;color:var(--blue-strong);text-decoration:none}
+.slot-tel svg{width:1rem;height:1rem}
+.slot-tel:hover{text-decoration:underline}
+.adm-up-title{margin:2rem 0 .75rem;font-family:var(--font-display);font-size:1.3rem;color:var(--plum-ink)}
+.adm-upcoming{padding:.5rem 1.25rem}
+.up-days,.up-list{list-style:none;margin:0;padding:0}
+.up-day{display:grid;grid-template-columns:7.5rem 1fr;gap:.75rem;padding:.8rem 0;border-bottom:1px dashed rgba(74,42,68,.15)}
+.up-day:last-child{border-bottom:0}
+.up-date{align-self:start;padding:.3rem .55rem;border:0;border-radius:10px;background:var(--cream-soft);color:var(--plum-ink);font:800 .9rem var(--font-body);text-align:left;text-transform:capitalize;cursor:pointer}
+.up-date:hover{background:#FDE7EF;color:var(--fuchsia)}
+.up-row{display:grid;grid-template-columns:13.5rem 1fr 8.5rem;gap:.25rem .75rem;padding:.3rem 0;align-items:baseline}
+.up-slot{font-weight:800;color:var(--plum-ink)}
+.up-who{font-weight:700}
+.up-tel{font-weight:800;color:var(--blue-strong);text-decoration:none;white-space:nowrap}
+.up-empty{margin:.75rem 0;font-weight:700;color:var(--plum-muted)}
 
 /* Telefono */
 @media (max-width:560px){
@@ -109,6 +135,10 @@
   .rep-del{width:44px;height:44px}
   .admin-inline{grid-template-columns:1fr}
   .adm-dialog-actions .btn{flex:1;justify-content:center}
+  .adm-dialog-actions [value=libera]{flex-basis:100%;order:3;margin-right:0}
+  .up-day{grid-template-columns:1fr;gap:.35rem}
+  .up-row{grid-template-columns:1fr auto}
+  .up-slot{grid-column:1/-1}
 }
 
 /* Computer: menu fisso a sinistra */
