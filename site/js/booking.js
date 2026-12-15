@@ -97,7 +97,7 @@
       var isBusy=b.indexOf(s.id)>-1;
       if(MODE==='admin'){
         var info=isBusy&&info_(selected,s.id);
-        html+='<li class="slot"><button type="button" class="slot-btn'+(isBusy?' is-busy':'')+'" data-toggle="'+esc(s.id)+'" aria-pressed="'+isBusy+'"><span class="slot-main"><span>'+esc(s.label)+'</span>'+
+        html+='<li class="slot'+(info&&info.telefono?' has-tel':'')+'"><button type="button" class="slot-btn'+(isBusy?' is-busy':'')+'" data-toggle="'+esc(s.id)+'" aria-pressed="'+isBusy+'"><span class="slot-main"><span>'+esc(s.label)+'</span>'+
           (info&&info.nome?'<span class="slot-who">'+esc(info.nome)+'</span>':'')+'</span><span class="slot-state">'+(isBusy?'Occupato':'Libero')+'</span></button>'+
           (info&&info.telefono?'<a class="slot-tel" href="tel:'+esc(info.telefono.replace(/[^0-9+]/g,''))+'"><svg aria-hidden="true"><use href="#i-phone"/></svg>'+esc(info.telefono)+'</a>':'')+'</li>';
       }else if(!isBusy){
